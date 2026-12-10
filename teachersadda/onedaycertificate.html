@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Certificate of Participation</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f2f5;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.form-box {
+    width: 300px;
+    background: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.form-box input, .form-box select {
+    width: 100%;
+    padding: 8px;
+    margin-bottom: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+#certificate {
+    width: 850px;
+    min-height: 600px;
+    background: white;
+    padding: 20px 40px;
+    border-radius: 20px;
+    border: 10px solid #b8860b;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+}
+
+.logos {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.logos img {
+    max-height: 80px;
+    max-width: 150px;
+}
+
+.header {
+    width: 65%;
+    background: linear-gradient(90deg, #b8860b, #ffd700);
+    color: white;
+    font-size: 28px;
+    font-weight: bold;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+}
+
+.content {
+    font-size: 18px;
+    line-height: 1.6;
+    color: #333;
+    margin: 0 40px;
+    text-align: center;
+}
+
+.name-designation {
+    margin: 15px 0;
+    font-weight: bold;
+    font-size: 20px;
+}
+
+.bold-field {
+    font-weight: bold;
+}
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 50px;
+    width: 90%;
+}
+
+.sign-block {
+    text-align: center;
+}
+
+.sign-block img {
+    max-width: 150px;
+    max-height: 60px;
+    display: block;
+    margin-bottom: 5px;
+}
+.manual-btn{
+  padding:10px 16px;
+  background:#b8860b;
+  color:white;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  font-weight:bold;
+  margin-top:10px;
+}
+
+
+
+.manual-box{
+  background:white;
+  width:80%;
+  max-width:700px;
+  padding:20px;
+  border-radius:12px;
+  max-height:85vh;
+  overflow-y:auto;
+  box-shadow:0 8px 20px rgba(0,0,0,0.3);
+}
+
+.manual-box h2{
+  text-align:center;
+  margin-top:0;
+  color:#b8860b;
+}
+
+.manual-box ul{
+  padding-left:20px;
+  line-height:1.6;
+}
+
+.close-btn{
+  display:block;
+  margin:20px auto 0;
+  padding:8px 20px;
+  border:none;
+  background:#d32f2f;
+  color:white;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+@media (max-width: 950px) {
+    .container { flex-direction: column; align-items: center; }
+   #certificate {
+    width: 95%;
+    min-height: 200px;
+    padding: 20px;
+}
+    .footer { flex-direction: column; gap: 20px; align-items: center; }
+}
+.manual-overlay{
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  background:rgba(0,0,0,0.6);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:1000;
+}
+.manual-box{
+  background:white;
+  width:80%;
+  max-width:700px;
+  padding:20px;
+  border-radius:12px;
+  max-height:85vh;
+  overflow-y:auto;
+}
+.close-btn{
+  margin-top:20px;
+  padding:8px 20px;
+  background:red;
+  color:white;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+</style>
+
+
+</head>
+
+
+
+
+
+<body>
+<h2 style="color:red; text-align:center; font-weight:bold;">One Day Program Certificate Generation</h2>
+
+
+<div class="container">
+    <div class="form-box">
+
+<div style="text-align:center; margin: 20px 0;">
+   <button onclick="openManual()" style="padding:8px 16px; font-size:16px;">User Manual</button>
+
+</div>
+
+        <label>Left Logo:</label>
+        <input type="file" id="logoLeftInput" accept="image/*">
+        <label>Right Logo:</label>
+        <input type="file" id="logoRightInput" accept="image/*">
+
+        <label>Recipient Name:</label>
+        <input type="text" id="nameInput" placeholder="Enter Name">
+        <label>Designation:</label>
+        <input type="text" id="designationInput" placeholder="Enter Designation">
+        <label>Event / Workshop / Program Name:</label>
+        <input type="text" id="eventInput" placeholder="Enter Event Name">
+        <label>Date:</label>
+        <input type="date" id="dateInput">
+        <label>Organized By:</label>
+        <input type="text" id="orgInput" placeholder="Enter Organization Name">
+
+        <label>Certificate Border Color:</label>
+        <input type="color" id="borderColorInput" value="#b8860b">
+
+        <label>Certificate Border Style:</label>
+        <select id="borderStyleInput">
+            <option value="solid">Solid</option>
+            <option value="double">Double</option>
+        </select>
+
+        <label>Certificate Border Width (px):</label>
+        <input type="number" id="borderWidthInput" value="10" min="1" max="50">
+
+        <hr>
+
+        <label>Left Signature:</label>
+        <input type="file" id="signLeftInput" accept="image/*">
+        <input type="text" id="signLeftTitle" placeholder="Title / Designation">
+        <input type="text" id="signLeftOrg" placeholder="Organization">
+
+        <label>Right Signature:</label>
+        <input type="file" id="signRightInput" accept="image/*">
+        <input type="text" id="signRightTitle" placeholder="Title / Designation">
+        <input type="text" id="signRightOrg" placeholder="Organization">
+
+        <button onclick="downloadPNG()">Download as PNG</button><br><br>
+        <button onclick="downloadPDF()">Download as PDF</button>
+    </div>
+
+</div>
+    <div id="certificate">
+
+        <div class="logos">
+            <img id="logoLeft" src="" style="display:none;">
+            <img id="logoRight" src="" style="display:none;">
+        </div>
+
+        <div class="header">Certificate of Participation</div>
+        <div style="height: 70px;"></div>
+
+        <div class="content">
+            This certifies that
+            <div class="name-designation">
+                <span id="certName">____________________</span>, 
+                <span id="certDesignation">____________________</span>
+            </div>
+            has participated in
+            <span class="bold-field" id="certEvent">__________</span> held on
+            <span class="bold-field" id="certDate">__________</span>,
+            organized by
+            <span class="bold-field" id="certOrg">__________</span>.
+            We appreciate their valuable contribution and active engagement.
+        </div>
+
+        <div class="footer">
+            <div class="sign-block">
+                <img id="signLeft" src="" alt="">
+                <div id="signLeftTitleText"></div>
+                <div id="signLeftOrgText"></div>
+            </div>
+            <div class="sign-block">
+                <img id="signRight" src="" alt="">
+                <div id="signRightTitleText"></div>
+                <div id="signRightOrgText"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+function readFile(input, imgId) {
+    const file = input.files[0];
+    const img = document.getElementById(imgId);
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            img.src = e.target.result;
+            img.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+// Update only text, colors, border
+document.querySelectorAll(
+    "input[type='text'], input[type='date'], input[type='color'], input[type='number'], select"
+).forEach(input => {
+    input.addEventListener("input", updateCertificate);
+});
+
+// Images update only on file change
+logoLeftInput.addEventListener("change", () => readFile(logoLeftInput, "logoLeft"));
+logoRightInput.addEventListener("change", () => readFile(logoRightInput, "logoRight"));
+signLeftInput.addEventListener("change", () => readFile(signLeftInput, "signLeft"));
+signRightInput.addEventListener("change", () => readFile(signRightInput, "signRight"));
+
+function updateCertificate() {
+    const certEl = document.getElementById("certificate");
+
+    certEl.style.borderColor = borderColorInput.value;
+    certEl.style.borderStyle = borderStyleInput.value;
+    certEl.style.borderWidth = borderWidthInput.value + "px";
+
+    document.querySelector(".header").style.background = borderColorInput.value;
+
+    certName.innerText = nameInput.value || "____________________";
+    certDesignation.innerText = designationInput.value || "____________________";
+    certEvent.innerText = eventInput.value || "__________";
+    certDate.innerText = dateInput.value || "__________";
+    certOrg.innerText = orgInput.value || "__________";
+
+    signLeftTitleText.innerText = signLeftTitle.value;
+    signLeftOrgText.innerText = signLeftOrg.value;
+    signRightTitleText.innerText = signRightTitle.value;
+    signRightOrgText.innerText = signRightOrg.value;
+}
+
+function downloadPNG() {
+    html2canvas(document.getElementById("certificate"), {
+        backgroundColor: "#ffffff",
+        scale: 2
+    }).then(canvas => {
+        const link = document.createElement("a");
+        link.download = "certificate.png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+    });
+}
+
+function downloadPDF() {
+    const cert = document.getElementById("certificate");
+    html2canvas(cert, { backgroundColor: "#ffffff", scale: 2 }).then(canvas => {
+        const imgData = canvas.toDataURL("image/png");
+
+        const pdfWidth = 842;
+        const pdfHeight = 595;
+
+        const pdf = new jspdf.jsPDF("landscape", "pt", [pdfWidth, pdfHeight]);
+
+        const ratio = Math.min(pdfWidth / canvas.width, pdfHeight / canvas.height);
+        const imgWidth = canvas.width * ratio;
+        const imgHeight = canvas.height * ratio;
+        const marginX = (pdfWidth - imgWidth) / 2;
+        const marginY = (pdfHeight - imgHeight) / 2;
+
+        pdf.addImage(imgData, "PNG", marginX, marginY, imgWidth, imgHeight);
+        pdf.save("certificate.pdf");
+    });
+}
+function openManual(){
+  document.getElementById("manualPopup").style.display="flex";
+}
+
+window.onload = function () {
+  document.getElementById("closeManualBtn").onclick = function () {
+    document.getElementById("manualPopup").style.display = "none";
+  };
+};
+</script>
+<div id="manualPopup" class="manual-overlay">
+  <div class="manual-box">
+
+    <h3>English Instructions</h3>
+    <ul>
+      <li>Upload Left and Right Logos using the logo upload fields.</li>
+      <li>Enter Recipient Name, Designation, Event Name, Date and Organizer if required.</li>
+      <li>All fields are optional. You can also download an empty certificate.</li>
+      <li>Select Border Color, Style and Width to customize the certificate.</li>
+      <li>Upload Left and Right Digital Signatures if needed.</li>
+      <li>Live preview will update automatically.</li>
+      <li>Click Download as PNG or Download as PDF to save the certificate.</li>
+    </ul>
+
+    <hr>
+
+    <h3>తెలుగు సూచనలు</h3>
+    <ul>
+      <li>Left మరియు Right Logo ఫీల్డ్స్ ద్వారా లోగోలు అప్‌లోడ్ చేయండి.</li>
+      <li>పేరు, హోదా, ఈవెంట్ పేరు, తేదీ, నిర్వాహక సంస్థ వివరాలు అవసరమైతే నమోదు చేయండి.</li>
+      <li>అన్ని ఫీల్డ్స్ ఐచ్చికం. ఖాళీ సర్టిఫికేట్ కూడా డౌన్‌లోడ్ చేయవచ్చు.</li>
+      <li>బార్డర్ రంగు, స్టైల్ మరియు మందాన్ని మార్చవచ్చు.</li>
+      <li>డిజిటల్ సంతకాలను అవసరమైతే అప్‌లోడ్ చేయండి.</li>
+      <li>ప్రివ్యూ వెంటనే లైవ్‌గా అప్‌డేట్ అవుతుంది.</li>
+      <li>PNG లేదా PDF బటన్ క్లిక్ చేసి సర్టిఫికేట్ డౌన్‌లోడ్ చేయండి.</li>
+    </ul>
+
+     <button id="closeManualBtn" class="close-btn">Close</button>
+
+</div>
+
+</body>
+</html>

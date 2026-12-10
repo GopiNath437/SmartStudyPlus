@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartStudyPlus</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- HEADER -->
+<header class="top-header">
+  <img src="./logo1.png" class="logo">
+  <div class="title-box">
+    <h1>Smart Study Plus</h1>
+  </div>
+</header>
+
+<!-- TAGLINE -->
+<p class="tagline">
+  <span>Welcome! Choose your course to start learning.</span>
+</p>
+
+<!-- MOBILE MENU BUTTON -->
+<div class="mobile-bar">
+  <button class="menu-toggle" onclick="toggleMobileMenu()">☰ Menu</button>
+</div>
+
+
+<!-- NAV -->
+<nav>
+  <ul class="menu">
+
+    <!-- HOME -->
+    <li>
+      <a href="#" onclick="loadPage('sidebar/home.pdf'); return false;">Home</a>
+    </li>
+
+    <!-- B.COM -->
+    <li>
+      <a href="#" onclick="toggleMenu(event, 'bcom')">B.Com ▼</a>
+
+      <ul id="bcom" class="submenu">
+
+        <li>
+          <a href="#" onclick="toggleMenu(event, 'bcom-em')">EM ▼</a>
+
+          <ul id="bcom-em" class="submenu">
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'bcom-em-ca')">CA ▼</a>
+
+              <ul id="bcom-em-ca" class="submenu">
+
+                <!-- SEM 1 -->
+                <li>
+                  <a href="#" onclick="toggleMenu(event, 'sem1')">Semester 1 ▼</a>
+                  <ul id="sem1" class="submenu">
+                    <li><a href="#" onclick="loadPage('subjects/ISEMBcomFIT.pdf',true)">Fundamentals of IT</a></li>
+                  </ul>
+                </li>
+
+                <!-- SEM 2 -->
+                <li>
+                  <a href="#" onclick="toggleMenu(event, 'sem2')">Semester 2 ▼</a>
+                  <ul id="sem2" class="submenu">
+                    <li><a href="#" onclick="loadPage('subjects/IISEMBcomProgrammingwithCandCpp.pdf',true)">C & C++</a></li>
+                  </ul>
+                </li>
+
+	<!-- SEM 3 -->
+                <li>
+                  <a href="#" onclick="toggleMenu(event, 'sem3')">Semester 3 ▼</a>
+                  <ul id="sem3" class="submenu">
+                    <li><a href="#" onclick="loadPage('subjects/IIISEMRDBMS.pdf',true)">RDBMS</a></li>
+                  </ul>
+                </li>
+
+
+<!-- SEM 4 -->
+                <li>
+                  <a href="#" onclick="toggleMenu(event, 'sem4')">Semester 4 ▼</a>
+                  <ul id="sem4" class="submenu">
+                    <li><a href="#" onclick="loadPage('subjects/IVSEMBcomWebTechnologies.pdf',true)">Web Technologies</a></li>
+                  </ul>
+                </li>
+
+                <!-- SEM 5 -->
+                <li>
+                  <a href="#" onclick="toggleMenu(event, 'sem5')">Semester 5 ▼</a>
+                  <ul id="sem5" class="submenu">
+                    <li><a href="#" onclick="loadPage('subjects/IVSEMBcomWebTechnologi',true)">Coming soon!</a></li>
+                  </ul>
+                </li>
+
+                <!-- SEM 6 -->
+                <li>
+                  <a href="#" onclick="toggleMenu(event, 'sem6')">Semester 6 ▼</a>
+                  <ul id="sem6" class="submenu">
+                    <li><a href="#" onclick="loadPage('subjects/IVSEMBcomWebTechnologdf',true)">Coming soon!</a></li>
+                  </ul>
+                </li>
+
+              </ul>
+            </li>
+
+          </ul>
+        </li>
+
+      </ul>
+    </li>
+
+   <!-- B.A -->
+<li>
+  <a href="#" onclick="toggleMenu(event, 'ba')">B.A ▼</a>
+  <ul id="ba" class="submenu">
+
+    <!-- E.M -->
+    <li>
+      <a href="#" onclick="toggleMenu(event, 'ba-em')">E.M ▼</a>
+      <ul id="ba-em" class="submenu">
+
+        <!-- ================= HECA ================= -->
+        <li>
+          <a href="#" onclick="toggleMenu(event, 'ba-em-heca')">HECA ▼</a>
+          <ul id="ba-em-heca" class="submenu">
+
+            <!-- SEM 1 -->
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'ba-em-heca-sem1')">Semester 1 ▼</a>
+              <ul id="ba-em-heca-sem1" class="submenu">
+                <li><a href="#" onclick="loadPage('subjects/ISEMBAFundamentalsofComputers.pdf',true)">Fundamentals of Computers</a></li>
+              </ul>
+            </li>
+
+            <!-- SEM 2 -->
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'ba-em-heca-sem2')">Semester 2 ▼</a>
+              <ul id="ba-em-heca-sem2" class="submenu">
+                <li><a href="#" onclick="loadPage('subjects/IISEMBAC.pdf',true)">Programming in C</a></li>
+              </ul>
+            </li>
+
+            <!-- SEM 3 -->
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'ba-em-heca-sem3')">Semester 3 ▼</a>
+              <ul id="ba-em-heca-sem3" class="submenu">
+                <li><a href="#" onclick="loadPage('subjects/IIISEMOOPSwithCpp.pdf',true)">OOPS With C++</a></li>
+              </ul>
+            </li>
+
+            <!-- SEM 4 -->
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'ba-em-heca-sem4')">Semester 4 ▼</a>
+              <ul id="ba-em-heca-sem4" class="submenu">
+                <li><a href="#" onclick="loadPage('subjects/IVSEMBAMultimedia.pdf',true)">Multimedia</a></li>
+              </ul>
+            </li>
+
+            <!-- SEM 5 -->
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'ba-em-heca-sem5')">Semester 5 ▼</a>
+              <ul id="ba-em-heca-sem5" class="submenu">
+                <li><a href="#" onclick="loadPage('subject5.html')">Coming Soon!</a></li>
+              </ul>
+            </li>
+
+            <!-- SEM 6 -->
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'ba-em-heca-sem6')">Semester 6 ▼</a>
+              <ul id="ba-em-heca-sem6" class="submenu">
+                <li><a href="#" onclick="loadPage('subject4.html')">Coming Soon!</a></li>
+              </ul>
+            </li>
+
+          </ul>
+        </li>
+
+        <!-- ================= EPCA ================= -->
+        <li>
+          <a href="#" onclick="toggleMenu(event, 'ba-em-epca')">EPCA ▼</a>
+          <ul id="ba-em-epca" class="submenu">
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'ba-em-epca-sem1')">Semester 1 ▼</a>
+              <ul id="ba-em-epca-sem1" class="submenu">
+                <li><a href="#" onclick="loadPage('subjects/ISEMBAFundamentalsofComputers.pdf',true)">Fundamentals of Computers</a></li>
+              </ul>
+            </li>
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'ba-em-epca-sem2')">Semester 2 ▼</a>
+              <ul id="ba-em-epca-sem2" class="submenu">
+                <li><a href="#" onclick="loadPage('subjects/IISEMBAC.pdf',true)">Programming in C</a></li>
+              </ul>
+            </li>
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'ba-em-epca-sem3')">Semester 3 ▼</a>
+              <ul id="ba-em-epca-sem3" class="submenu">
+                <li><a href="#" onclick="loadPage('subjects/IIISEMOOPSwithCpp.pdf',true)">OOPS With C++</a></li>
+              </ul>
+            </li>
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'ba-em-epca-sem4')">Semester 4 ▼</a>
+              <ul id="ba-em-epca-sem4" class="submenu">
+                <li><a href="#" onclick="loadPage('subjects/IVSEMBAMultimedia.pdf',true)">Multimedia</a></li>
+              </ul>
+            </li>
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'ba-em-epca-sem5')">Semester 5 ▼</a>
+              <ul id="ba-em-epca-sem5" class="submenu">
+                <li><a href="#" onclick="loadPage('subject4.html')">Coming Soon!</a></li>
+              </ul>
+            </li>
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'ba-em-epca-sem6')">Semester 6 ▼</a>
+              <ul id="ba-em-epca-sem6" class="submenu">
+                <li><a href="#" onclick="loadPage('subject5.html')">Coming Soon!</a></li>
+              </ul>
+            </li>
+
+          </ul>
+        </li>
+
+        <!-- ================= HPCA ================= -->
+        <li>
+          <a href="#" onclick="toggleMenu(event, 'ba-em-hpca')">HPCA ▼</a>
+          <ul id="ba-em-hpca" class="submenu">
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'ba-em-hpca-sem1')">Semester 1 ▼</a>
+              <ul id="ba-em-hpca-sem1" class="submenu">
+                <li><a href="#" onclick="loadPage('subjects/ISEMBAFundamentalsofComputers.pdf',true)">Fundamentals of Computers</a></li>
+              </ul>
+            </li>
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'ba-em-hpca-sem2')">Semester 2 ▼</a>
+              <ul id="ba-em-hpca-sem2" class="submenu">
+                <li><a href="#" onclick="loadPage('subjects/IISEMBAC.pdf',true)">Programming in C</a></li>
+              </ul>
+            </li>
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'ba-em-hpca-sem3')">Semester 3 ▼</a>
+              <ul id="ba-em-hpca-sem3" class="submenu">
+                <li><a href="#" onclick="loadPage('subjects/IIISEMOOPSwithCpp.pdf',true)">OOPS With C++</a></li>
+              </ul>
+            </li>
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'ba-em-hpca-sem4')">Semester 4 ▼</a>
+              <ul id="ba-em-hpca-sem4" class="submenu">
+                <li><a href="#" onclick="loadPage('subjects/IVSEMBAMultimedia.pdf',true)">Multimedia</a></li>
+              </ul>
+            </li>
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'ba-em-hpca-sem5')">Semester 5 ▼</a>
+              <ul id="ba-em-hpca-sem5" class="submenu">
+                <li><a href="#" onclick="loadPage('subject5.html')">Coming Soon!</a></li>
+              </ul>
+            </li>
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'ba-em-hpca-sem6')">Semester 6 ▼</a>
+              <ul id="ba-em-hpca-sem6" class="submenu">
+                <li><a href="#" onclick="loadPage('subject4.html')">Coming Soon!</a></li>
+              </ul>
+            </li>
+
+          </ul>
+        </li>
+
+      </ul>
+    </li>
+
+  </ul>
+</li>
+
+<!-- Life Sciences -->
+
+<li>
+  <a href="#" onclick="toggleMenu(event, 'life')">Life Sciences ▼</a>
+
+  <ul id="life" class="submenu">
+
+    <li>
+      <a href="#" onclick="toggleMenu(event, 'life-em')">E.M ▼</a>
+
+      <ul id="life-em" class="submenu">
+
+        <!-- BZCs -->
+        <li>
+          <a href="#" onclick="toggleMenu(event, 'bzcs')">BZCs ▼</a>
+
+          <ul id="bzcs" class="submenu">
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'bzcs-sem1')">Semester 1 ▼</a>
+              <ul id="bzcs-sem1" class="submenu">
+                <li><a href="#" onclick="loadPage('subjects/ISEMBSCC.pdf',true)">Programming in C</a></li>
+              </ul>
+            </li>
+
+<li>
+              <a href="#" onclick="toggleMenu(event, 'bzcs-sem2')">Semester 2 ▼</a>
+              <ul id="bzcs-sem2" class="submenu">
+                <li><a href="#" onclick="loadPage('subjects/IISEMBSCDSWITHC.pdf',true)">DS with C</a></li>
+              </ul>
+            </li>
+<li>
+              <a href="#" onclick="toggleMenu(event, 'bzcs-sem3')">Semester 3 ▼</a>
+              <ul id="bzcs-sem3" class="submenu">
+                <li><a href="#" onclick="loadPage('subjects/IIISEMRDBMS.pdf',true)">DBMS</a></li>
+              </ul>
+            </li>
+
+<li>
+              <a href="#" onclick="toggleMenu(event, 'bzcs-sem4')">Semester 4 ▼</a>
+              <ul id="bzcs-sem4" class="submenu">
+                <li><a href="#" onclick="loadPage('subjects/IVSEMBSCJAVA.pdf',true)">Java</a></li>
+              </ul>
+            </li>
+
+
+<li>
+              <a href="#" onclick="toggleMenu(event, 'bzcs-sem5')">Semester 5 ▼</a>
+              <ul id="bzcs-sem5" class="submenu">
+                <li><a href="#" onclick="loadPage('./c.pdf')">Coming Soon!</a></li>
+              </ul>
+            </li>
+<li>
+              <a href="#" onclick="toggleMenu(event, 'bzcs-sem6')">Semester 6 ▼</a>
+              <ul id="bzcs-sem6" class="submenu">
+                <li><a href="#" onclick="loadPage('./c.pdf')">Coming Soon!</a></li>
+              </ul>
+            </li>
+
+
+          </ul>
+        </li>
+
+      </ul>
+    </li>
+
+  </ul>
+</li>
+<!-- Physical Sciences -->
+<li>
+  <a href="#" onclick="toggleMenu(event, 'physical')">Physical Sciences ▼</a>
+
+  <ul id="physical" class="submenu">
+
+    <!-- E.M -->
+    <li>
+      <a href="#" onclick="toggleMenu(event, 'physical-em')">E.M ▼</a>
+
+      <ul id="physical-em" class="submenu">
+
+        <!-- MPCs -->
+        <li>
+          <a href="#" onclick="toggleMenu(event, 'mpcs')">MPCs ▼</a>
+
+          <ul id="mpcs" class="submenu">
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'mpcs-sem1')">Semester 1 ▼</a>
+              <ul id="mpcs-sem1" class="submenu">
+                <li><a href="#" onclick="loadPage('subjects/ISEMBSCC.pdf',true)">Programming in C</a></li>
+              </ul>
+            </li>
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'mpcs-sem2')">Semester 2 ▼</a>
+              <ul id="mpcs-sem2" class="submenu">
+                <li><a href="#" onclick="loadPage('subjects/IISEMBSCDSWITHC.pdf',true)">DS with C</a></li>
+      
+              </ul>
+            </li>
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'mpcs-sem3')">Semester 3 ▼</a>
+              <ul id="mpcs-sem3" class="submenu">
+                <li><a href="#" onclick="loadPage('subjects/IIISEMBSCDBMS.pdf',true)">DBMS</a></li>
+              </ul>
+            </li>
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'mpcs-sem4')">Semester 4 ▼</a>
+              <ul id="mpcs-sem4" class="submenu">
+              <li><a href="#" onclick="loadPage('subjects/IVSEMBSCJAVA.pdf',true)">Java</a></li>
+              </ul>
+            </li>
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'mpcs-sem5')">Semester 5 ▼</a>
+              <ul id="mpcs-sem5" class="submenu">
+                <li><a href="#" onclick="loadPage('./c.pdf')">Coming Soon!</a></li>
+              </ul>
+            </li>
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'mpcs-sem6')">Semester 6 ▼</a>
+              <ul id="mpcs-sem6" class="submenu">
+                <li><a href="#" onclick="loadPage('./c.pdf')">Coming Soon!</a></li>
+              </ul>
+            </li>
+
+          </ul>
+        </li>
+
+        <!-- MSCS (ONLY ONE BLOCK ✅) -->
+        <li>
+          <a href="#" onclick="toggleMenu(event, 'mscs')">MSCS ▼</a>
+
+          <ul id="mscs" class="submenu">
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'mscs-sem1')">Semester 1 ▼</a>
+              <ul id="mscs-sem1" class="submenu">
+                <li><a href="#" onclick="loadPage('subjects/ISEMBSCC.pdf',true)">Programming in C</a></li>
+              </ul>
+            </li>
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'mscs-sem2')">Semester 2 ▼</a>
+              <ul id="mscs-sem2" class="submenu">
+                <li><a href="#" onclick="loadPage('subjects/IISEMBSCDSWITHC.pdf',true)">DS with C</a></li>
+              </ul>
+            </li>
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'mscs-sem3')">Semester 3 ▼</a>
+              <ul id="mscs-sem3" class="submenu">
+                <li><a href="#" onclick="loadPage('subjects/IIISEMBSCDBMS.pdf',true)">DBMS</a></li>
+              </ul>
+            </li>
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'mscs-sem4')">Semester 4 ▼</a>
+              <ul id="mscs-sem4" class="submenu">
+             <li><a href="#" onclick="loadPage('subjects/IVSEMBSCJAVA.pdf',true)">Java</a></li>
+              </ul>
+            </li>
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'mscs-sem5')">Semester 5 ▼</a>
+              <ul id="mscs-sem5" class="submenu">
+                <li><a href="#" onclick="loadPage('./c.pdf')">Coming Soon!</a></li>
+              </ul>
+            </li>
+
+            <li>
+              <a href="#" onclick="toggleMenu(event, 'mscs-sem6')">Semester 6 ▼</a>
+              <ul id="mscs-sem6" class="submenu">
+                <li><a href="#" onclick="loadPage('./c.pdf')">Coming Soon!</a></li>
+              </ul>
+            </li>
+
+          </ul>
+        </li>
+<!-- MCCs -->
+<li>
+  <a href="#" onclick="toggleMenu(event, 'mccs')">MCCs ▼</a>
+
+  <ul id="mccs" class="submenu">
+
+    <li>
+      <a href="#" onclick="toggleMenu(event, 'mccs-sem1')">Semester 1 ▼</a>
+      <ul id="mccs-sem1" class="submenu">
+        <li><a href="#" onclick="loadPage('subjects/ISEMBSCC.pdf',true)">Programming in C</a></li>
+      </ul>
+    </li>
+
+    <li>
+      <a href="#" onclick="toggleMenu(event, 'mccs-sem2')">Semester 2 ▼</a>
+      <ul id="mccs-sem2" class="submenu">
+      <li><a href="#" onclick="loadPage('subjects/IISEMBSCDSWITHC.pdf',true)">DS with C</a></li>
+      </ul>
+    </li>
+
+    <li>
+      <a href="#" onclick="toggleMenu(event, 'mccs-sem3')">Semester 3 ▼</a>
+      <ul id="mccs-sem3" class="submenu">
+        <li><a href="#" onclick="loadPage('subjects/IIISEMBSCDBMS.pdf',true)">DBMS</a></li>
+
+      </ul>
+    </li>
+
+    <li>
+      <a href="#" onclick="toggleMenu(event, 'mccs-sem4')">Semester 4 ▼</a>
+      <ul id="mccs-sem4" class="submenu">
+        <li><a href="#" onclick="loadPage('subjects/IVSEMBSCJAVA.pdf',true)">Java</a></li>
+      </ul>
+    </li>
+
+    <li>
+      <a href="#" onclick="toggleMenu(event, 'mccs-sem5')">Semester 5 ▼</a>
+      <ul id="mccs-sem5" class="submenu">
+        <li><a href="#" onclick="loadPage('./c.pdf')">Coming Soon!</a></li>
+      </ul>
+    </li>
+
+    <li>
+      <a href="#" onclick="toggleMenu(event, 'mccs-sem6')">Semester 6 ▼</a>
+      <ul id="mccs-sem6" class="submenu">
+        <li><a href="#" onclick="loadPage('./c.pdf')">Coming Soon!</a></li>
+      </ul>
+    </li>
+
+  </ul>
+</li>
+      </ul>
+    </li>
+
+  </ul>
+</li>
+
+<!-- BCA -->
+
+<li>
+  <a href="#" onclick="toggleMenu(event, 'bca')">BCA ▼</a>
+
+  <ul id="bca" class="submenu">
+
+    <!-- English Medium -->
+    <li>
+      <a href="#" onclick="toggleMenu(event, 'bca-em')">E.M ▼</a>
+
+      <ul id="bca-em" class="submenu">
+
+        <!-- Semester 1 -->
+        <li>
+          <a href="#" onclick="toggleMenu(event, 'bca-sem1')">Semester 1 ▼</a>
+          <ul id="bca-sem1" class="submenu">
+            <li><a href="#">CS Mathematics–I (Coming Soon)</a></li>
+            <li><a href="#">FIT (Coming Soon)</a></li>
+            <li><a href="#">Problem Solving with C (Coming Soon)</a></li>
+            <li><a href="#">Computer Architecture (Coming Soon)</a></li>
+          </ul>
+        </li>
+
+        <!-- Semester 2 -->
+        <li>
+          <a href="#" onclick="toggleMenu(event, 'bca-sem2')">Semester 2 ▼</a>
+          <ul id="bca-sem2" class="submenu">
+            <li><a href="#">CS Mathematics–II (Coming Soon)</a></li>
+            <li><a href="cpp.pdf" onclick="loadPage('cpp.pdf')">OOPs with C++</a></li>
+            <li><a href="ds-c.pdf" onclick="loadPage('ds-c.pdf')">Data Structures with C</a></li>
+            <li><a href="cn.pdf" onclick="loadPage('cn.pdf')">Computer Networks</a></li>
+          </ul>
+        </li>
+
+        <!-- Semester 3 -->
+        <li>
+          <a href="#" onclick="toggleMenu(event, 'bca-sem3')">Semester 3 ▼</a>
+          <ul id="bca-sem3" class="submenu">
+            <li><a href="java.pdf" onclick="loadPage('java.pdf')">OOPs with Java</a></li>
+            <li><a href="os.pdf" onclick="loadPage('os.pdf')">Operating System</a></li>
+            <li><a href="se.pdf" onclick="loadPage('se.pdf')">Software Engineering</a></li>
+            <li><a href="daa.pdf" onclick="loadPage('daa.pdf')">Design & Analysis of Algorithms</a></li>
+          </ul>
+        </li>
+
+        <!-- Semester 4 -->
+        <li>
+          <a href="#" onclick="toggleMenu(event, 'bca-sem4')">Semester 4 ▼</a>
+          <ul id="bca-sem4" class="submenu">
+            <li><a href="wt.pdf" onclick="loadPage('wt.pdf')">Web Technologies</a></li>
+            <li><a href="dbms.pdf" onclick="loadPage('dbms.pdf')">DBMS</a></li>
+            <li><a href="ai.pdf" onclick="loadPage('ai.pdf')">Artificial Intelligence</a></li>
+            <li><a href="toc.pdf" onclick="loadPage('toc.pdf')">Theory of Computation</a></li>
+            <li><a href="dmw.pdf" onclick="loadPage('dmw.pdf')">Data Mining & Warehousing</a></li>
+          </ul>
+        </li>
+
+        <!-- Semester 5 -->
+        <li>
+          <a href="#" onclick="toggleMenu(event, 'bca-sem5')">Semester 5 ▼</a>
+          <ul id="bca-sem5" class="submenu">
+            <li><a href="python.pdf" onclick="loadPage('python.pdf')">Python Programming</a></li>
+            <li><a href="php.pdf" onclick="loadPage('php.pdf')">Web Development using PHP</a></li>
+            <li><a href="cns.pdf" onclick="loadPage('cns.pdf')">Cryptography & Network Security</a></li>
+          </ul>
+        </li>
+
+        <!-- Semester 6 -->
+        <li>
+          <a href="#" onclick="toggleMenu(event, 'bca-sem6')">Semester 6 ▼</a>
+          <ul id="bca-sem6" class="submenu">
+            <li><a href="bigdata.pdf" onclick="loadPage('bigdata.pdf')">Big Data</a></li>
+            <li><a href="ml.pdf" onclick="loadPage('ml.pdf')">Machine Learning</a></li>
+          </ul>
+        </li>
+
+      </ul>
+    </li>
+
+  </ul>
+</li><!-- MODEL PAPERS -->
+<li>
+  <a href="#" onclick="toggleMenu(event, 'modelpapers')">Model Papers ▼</a>
+
+  <ul id="modelpapers" class="submenu">
+
+    <!-- SEM 1 -->
+    <li>
+      <a href="#" onclick="toggleMenu(event, 'modelpapers-sem1')">Semester 1 ▼</a>
+      <ul id="modelpapers-sem1" class="submenu">
+        <li><a href="#" onclick="loadPage('ba-sem1-model1.pdf')">BA</a></li>
+        <li><a href="#" onclick="loadPage('modelpapers/sembcommp1.pdf')">B.Com CA</a></li>
+        <li><a href="#" onclick="loadPage('lifescience-sem1-model1.pdf')">Life Science</a></li>
+        <li><a href="#" onclick="loadPage('physical-sem1-model1.pdf')">Physical Science</a></li>
+        <li><a href="#" onclick="loadPage('bca-sem1-model1.pdf')">BCA</a></li>
+    
+      </ul>
+    </li>
+
+    <!-- SEM 2 -->
+    <li>
+      <a href="#" onclick="toggleMenu(event, 'sem2')">Semester 2 ▼</a>
+      <ul id="sem2" class="submenu">
+        <li><a href="#" onclick="loadPage('ba-sem2-model1.pdf')">BA</a></li>
+        <li><a href="#" onclick="loadPage('modelpapers/sembcom2.pdf')">B.Com CA</a></li>
+        <li><a href="#" onclick="loadPage('lifescience-sem2-model1.pdf')">Life Science</a></li>
+        <li><a href="#" onclick="loadPage('physical-sem2-model1.pdf')">Physical Science</a></li>
+        <li><a href="#" onclick="loadPage('bca-sem2-model1.pdf')">BCA</a></li>
+  
+      </ul>
+    </li>
+
+    <!-- SEM 3 -->
+    <li>
+      <a href="#" onclick="toggleMenu(event, 'sem3')">Semester 3 ▼</a>
+      <ul id="sem3" class="submenu">
+        <li><a href="#" onclick="loadPage('ba-sem3-model1.pdf')">BA</a></li>
+        <li><a href="#" onclick="loadPage('modelpapers/sembcommp3.pdf')">B.Com CA</a></li>
+        <li><a href="#" onclick="loadPage('lifescience-sem3-model1.pdf')">Life Science</a></li>
+        <li><a href="#" onclick="loadPage('physical-sem3-model1.pdf')">Physical Science</a></li>
+        <li><a href="#" onclick="loadPage('bca-sem3-model1.pdf')">BCA</a></li>
+      
+      </ul>
+    </li>
+
+    <!-- SEM 4 -->
+    <li>
+      <a href="#" onclick="toggleMenu(event, 'sem4')">Semester 4 ▼</a>
+      <ul id="sem4" class="submenu">
+        <li><a href="#" onclick="loadPage('ba-sem4-model1.pdf')">BA</a></li>
+        <li><a href="#" onclick="loadPage('modelpapers/sembcommp4.pdf')">B.Com CA</a></li>
+        <li><a href="#" onclick="loadPage('lifescience-sem4-model1.pdf')">Life Science</a></li>
+        <li><a href="#" onclick="loadPage('physical-sem4-model1.pdf')">Physical Science</a></li>
+        <li><a href="#" onclick="loadPage('bca-sem4-model1.pdf')">BCA</a></li>
+      
+      </ul>
+    </li>
+
+    <!-- SEM 5 -->
+    <li>
+      <a href="#" onclick="toggleMenu(event, 'sem5')">Semester 5 ▼</a>
+      <ul id="sem5" class="submenu">
+        <li><a href="#" onclick="loadPage('Serene.png')">BA</a></li>
+        <li><a href="#" onclick="loadPage('Coming.pdf')">B.Com CA</a></li>
+        <li><a href="#" onclick="loadPage('Comingsoon.pdf')">Life Science</a></li>
+        <li><a href="#" onclick="loadPage('Comingsoon.pdf')">Physical Science</a></li>
+        <li><a href="#" onclick="loadPage('Comingsoon.pdf')">BCA</a></li>
+       
+      </ul>
+    </li>
+
+    <!-- SEM 6 -->
+    <li>
+      <a href="#" onclick="toggleMenu(event, 'sem6')">Semester 6 ▼</a>
+      <ul id="sem6" class="submenu">
+        <li><a href="#" onclick="loadPage('Comingsoon.pdf')">BA</a></li>
+        <li><a href="#" onclick="loadPage('Comingsoon.pdf')">B.Com CA</a></li>
+        <li><a href="#" onclick="loadPage('Comingsoon.pdf')">Life Science</a></li>
+        <li><a href="#" onclick="loadPage('Comingsoon.pdf')">Physical Science</a></li>
+        <li><a href="#" onclick="loadPage('Comingsoon.pdf')">BCA</a></li>
+        
+      </ul>
+    </li>
+
+  </ul>
+
+</li><!-- Teachers Adda -->
+
+<li>
+  <a href="#" onclick="toggleMenu(event, 'teachersadda')">Teachers Adda ▼</a>
+
+  <ul id="teachersadda" class="submenu">
+
+
+<li>
+  <a href="#" onclick="toggleMenu(event, 'attendanceregister')">Attendance Register ▼</a>
+  <ul id="attendanceregister" class="submenu">
+    <li><a href="#" onclick="loadPage('teachersadda/Exceluploadatt.html')">Excel-Upload Att</a></li>
+    <li><a href="#" onclick="loadPage('teachersadda/autorangeatt.html')">Auto-Range Att</a></li>
+    <li><a href="#" onclick="loadPage('teachersadda/programatt.html')">Prog/Event Att</a></li>
+  </ul>
+</li>
+
+<li>
+  <a href="#" onclick="toggleMenu(event, 'marksregister')">Marks Register ▼</a>
+  <ul id="marksregister" class="submenu">
+    <!-- <li><a href="#" onclick="loadPage('Degree100marksheet.html')">Marks-100M</a></li> -->
+    <!-- <li><a href="#" onclick="loadPage('25Markssheet.html')">Marks-25M</a></li> -->
+    <li><a href="#" onclick="loadPage('teachersadda/internalmarks.html')">Internal Marks Reg</a></li>
+    <li><a href="#" onclick="loadPage('teachersadda/dynamicmarksreg.html')">Dynamic Marks Reg</a></li>
+  </ul>
+</li>
+
+<li>
+  <a href="#" onclick="toggleMenu(event, 'certificategeneration')">Certificates ▼</a>
+  <ul id="certificategeneration" class="submenu">
+    <li><a href="#" onclick="loadPage('teachersadda/workshop certtificate.html')">Workshop/FDP Certi</a></li>
+    <li><a href="#" onclick="loadPage('teachersadda/onedaycertificate.html')">One Day Certi</a></li>
+    <li><a href="#" onclick="loadPage('teachersadda/Samplecertificate.html')">Readymade Certificate</a></li>
+  </ul>
+</li>
+
+<li>
+  <a href="#" onclick="toggleMenu(event, 'questionpapercreator')">Question Paper Creators ▼</a>
+  <ul id="questionpapercreator" class="submenu">
+    <li><a href="#" onclick="loadPage('teachersadda/qptelugu.html')">Telugu Version</a></li>
+    <li><a href="#" onclick="loadPage('teachersadda/qpenglish.html')">English Version</a></li>
+    <!-- <li><a href="#" onclick="loadPage('teluguque.html')">Simple Eng/Tel QP</a></li> -->
+    <li><a href="#" onclick="loadPage('teachersadda/readymadequepaper.html')">Q.P. with Answer Sheet</a></li>
+  </ul>
+</li>
+
+<li>
+  <a href="#" onclick="toggleMenu(event, 'academichubregister')">Academic Hub Register ▼</a>
+  <ul id="academichubregister" class="submenu">
+    <li><a href="#" onclick="loadPage('teachersadda/timetable.html')">Smart Time Table</a></li>
+    <li><a href="#" onclick="loadPage('teachersadda/activityregister.html')">Activity Register</a></li>
+    <li><a href="#" onclick="loadPage('teachersadda/parentteachermeeting.html')">Parent Teacher Reg</a></li>
+    <li><a href="#" onclick="loadPage('teachersadda/minutesregister.html')">Minutes Reg</a></li>
+    <li><a href="#" onclick="loadPage('teachersadda/fiveyearsbarchart.html')">5 Year Bar Chart</a></li>
+    <li><a href="#" onclick="loadPage('teachersadda/barchart.html')">Custom Bar Chart</a></li>
+    <li><a href="#" onclick="loadPage('teachersadda/schooldiary.html')">School Diary</a></li>
+    <li><a href="#" onclick="loadPage('teachersadda/hallticket.html')">Hall Tickets</a></li>
+    <!-- <li><a href="#" onclick="loadPage('examseatingplan.html')">Seating Plan</a></li> -->
+    <li><a href="#" onclick="loadPage('teachersadda/multilayout.html')">Multi Photo Layout</a></li>
+  </ul>
+</li>
+
+
+  </ul>
+</li>
+<li>
+  <a href="#" onclick="toggleMenu(event, 'studentadda')">Student Adda ▼</a>
+
+  <ul id="studentadda" class="submenu">
+
+    <!-- Resume Builder -->
+    <li>
+      <a href="#" onclick="toggleMenu(event, 'studentadda-resume')">Resume Builder ▼</a>
+      <ul id="studentadda-resume" class="submenu">
+        <li>
+          <a href="#" onclick="loadPage('teachersadda/resumebuilder1.html', false)">
+            Fresher Resume Builder
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <!-- Interview Questions -->
+    <li>
+      <a href="#" onclick="toggleMenu(event, 'interview')">Interview Questions ▼</a>
+
+      <ul id="interview" class="submenu">
+        <!-- <li><a href="#" onclick="loadPage('communication-skills.pdf')">Communication Skills</a></li> -->
+        <li><a href="#" onclick="loadPage('aptitude.pdf')">Aptitude</a></li>
+        <li><a href="#" onclick="loadPage('reasoning.pdf')">Reasoning</a></li>
+        <li><a href="#" onclick="loadPage('modelpapers/technicalquestions.pdf')">Technical Questions</a></li>
+        <li><a href="#" onclick="loadPage('modelpapers/hrinterview.pdf')">HR Questions</a></li>
+        <!-- <li><a href="#" onclick="loadPage('group-discussion.pdf')">Group Discussion</a></li> -->
+        <li><a href="#" onclick="loadPage('modelpapers/Selfintro.pdf')">Self Introduction Models</a></li>
+      </ul>
+    </li>
+
+  </ul>
+</li>
+<li><a href="#" onclick="loadPage('contact.html')">Contact Us</a></li>
+ </ul>
+</nav>
+
+
+<!-- MAIN CONTENT -->
+<div class="main-layout">
+
+  <!-- IFRAME DISPLAY -->
+  <div id="display">
+    <iframe 
+      id="pageFrame" 
+      src="./mama (online-video-cutter.com).mp4" 
+      width="100%" 
+      height="600px" 
+      autoplay
+      style="border:none;">
+    </iframe>
+  </div>
+  
+  
+  <!-- SIDEBAR CONTAINER -->
+  <div class="sidebar-container">
+
+    <!-- BOX 1 -->
+    <div class="sidebar">
+      <h3>Latest Updates</h3>
+
+      <div class="scroll-box">
+        <ul class="scroll-list">
+        <!-- Announcements -->
+
+<li>
+  
+  <a href="javascript:void(0)" class="announcement" onclick="loadPage('schooldiary.html')">
+    📢 B.Com I to IV Semester Notes Available Now!
+  </a>
+</li>
+
+<li>
+  <a href="javascript:void(0)" class="announcement" onclick="loadPage('ba-notes.html')">
+    📢 BA I to IV Semester Notes Available Now!
+  </a>
+</li>
+
+<li>
+  <a href="javascript:void(0)" class="announcement" onclick="loadPage('lifescience-notes.html')">
+    📢 Life Sciences I to IV Semester  Notes Uploaded!
+  </a>
+</li>
+
+<li>
+  <a href="javascript:void(0)" class="announcement" onclick="loadPage('physicalscience-notes.html')">
+    📢 Physical Sciences I to IV Semester  Notes Ready!
+  </a>
+</li>
+
+<li>
+  <a href="javascript:void(0)" class="highlight" onclick="loadPage('schooldiary.html')">
+    🎯 Model Papers Available Now!
+  </a>
+</li>
+
+<li>
+  <a href="javascript:void(0)" class="highlight" onclick="loadPage('schooldiary.html')">
+    💡 New Interview Questions Added!
+  </a>
+</li>
+          
+        </ul>
+      </div>
+    </div>
+
+    <!-- BOX 2 -->
+    <div class="sidebar">
+      <h3>Job Updates</h3>
+
+      <ul class="normal-list">
+<p class="service-note">✅ మా దగ్గర క్రింది సర్వీసులు చేయబడును</p>
+        <li>
+  <a href="#" class="announcement" onclick="loadPage('sidebar/pancard.pdf')">
+    🪪 PAN Card Apply Available Here!
+  </a>
+</li>
+
+<li>
+  <a href="javascript:void(0)" class="announcement" onclick="loadPage('sidebar/income.pdf')">
+    📄 Income Certificate Apply Here!
+  </a>
+</li>
+
+<li>
+  <a href="javascript:void(0)" class="announcement" onclick="loadPage('sidebar/caste.pdf')">
+    📜 Caste Certificate Apply Here!
+  </a>
+</li>
+
+<li>
+  <a href="javascript:void(0)" class="announcement" onclick="loadPage('sidebar/birth1.pdf')">
+    🎂 Date of Birth Certificate Apply Here!
+  </a>
+</li>
+
+<li>
+  <a href="javascript:void(0)" class="announcement" onclick="loadPage('sidebar/residence.pdf')">
+    🏠 Residence Certificate Apply Here!
+  </a>
+</li>
+
+<li>
+  <a href="javascript:void(0)" class="announcement" onclick="loadPage('sidebar/enrance.pdf')">
+    🎓 All Entrance Exam Applications Available!
+  </a>
+</li>
+
+<li>
+  <a href="javascript:void(0)" class="announcement" onclick="loadPage('sidebar/railway.pdf')">
+    🚆 Railway Ticket Booking Available!
+  </a>
+</li>
+
+<!-- <li>
+  <a href="javascript:void(0)" class="announcement" onclick="loadPage('scholarships.html')">
+    💰 Scholarships Apply Here!
+  </a>
+</li> -->
+      </ul>
+    </div>
+
+  </div> <!-- ✅ IMPORTANT CLOSE -->
+
+</div>
+
+<!-- FOOTER -->
+<footer>© 2026 SmartStudyPlus. All Rights Reserved. 
+</footer><!-- JS -->
+<script src="script.js"></script>
+
+  <!-- WhatsApp Floating Button -->
+  <a href="https://wa.me/917396562268?text=Hello%20I%20need%20information"
+     class="whatsapp-float"
+     target="_blank">
+
+    <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" alt="WhatsApp">
+
+  </a>
+</body>
+</html>

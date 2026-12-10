@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Question Paper Generator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+body{font-family:Arial;padding:8px;background:#f2f2f2}
+input,textarea{width:100%;padding:8px;margin:5px 0}
+button{padding:8px 14px;margin:5px;cursor:pointer}
+
+.section{background:#fff;padding:10px;margin-bottom:10px;border-radius:8px}
+.question-box{
+  background:#f9f9f9;
+  padding:12px;
+  margin:14px 0;
+  border-radius:6px
+}
+
+#preview{
+  background:#fff;
+  padding:5px;
+  margin-top:10px;
+}
+
+.pdf-header{
+  text-align:center;
+  border-bottom:1px solid #000;
+  padding-bottom:4px;
+  margin-bottom:6px;
+}
+
+.student-box{
+  text-align:right;
+  font-size:14px;
+  line-height:1.6;
+  margin-bottom:10px;
+}
+
+.dotted-line{
+  border-bottom:1px dotted #000;
+  height:18px;
+  margin:8px 0;
+}
+.or-text{text-align:center;font-weight:bold;margin:8px 0}
+.option-line{margin-left:20px}
+.marks{float:right}
+
+/* ✅ USER MANUAL POPUP */
+#userManual{
+  display:none;
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  background:rgba(0,0,0,0.5);
+  z-index:9999;
+}
+.manual-box{
+  background:#fff;
+  width:90%;
+  max-width:600px;
+  margin:50px auto;
+  padding:20px;
+  border-radius:10px;
+  max-height:80vh;
+  overflow:auto;
+}
+.manual-box h3{text-align:center}
+.manual-box ul{padding-left:18px}
+.close-btn{
+  background:red;
+  color:#fff;
+  border:none;
+  padding:5px 10px;
+  float:right;
+  cursor:pointer;
+}
+
+/* ✅ PDF PRINT FIX */
+@media print {
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  #preview {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .pdf-header {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<h2>Ready Made Question Paper Making</h2>
+
+<button onclick="openManual()">📘 User Manual</button>
+
+<input id="college" placeholder="College Name">
+<input id="className" placeholder="Class">
+<input id="subject" placeholder="Subject">
+
+<button onclick="addSection()">Add Section</button>
+<button onclick="generatePaper()">Preview</button>
+<button onclick="exportPDF()">Export PDF</button>
+
+<div id="sections"></div>
+<div id="preview"></div>
+
+<!-- ✅ USER MANUAL POPUP -->
+<div id="userManual">
+  <div class="manual-box">
+    <button class="close-btn" onclick="closeManual()">X</button>
+    <h3>User Manual</h3>
+    <ul>
+      <h4>Step 1: Enter Basic Details</h4>
+  <p>Enter College Name, Class and Subject in the input boxes.</p>
+
+  <h4>Step 2: Add Section</h4>
+  <p>Click on the "Add Section" button to create a new section.</p>
+
+  <h4>Step 3: Enter Section Details</h4>
+  <p>Enter Section Name (A / B / C etc).</p>
+  <p>Enter Internal Title (Optional – e.g., Any 5 Questions).</p>
+
+  <h4>Step 4: Add Questions</h4>
+  <p>Choose the type of question:</p>
+  <ul>
+    <li>Descriptive Question</li>
+    <li>Multiple Choice Question (MCQ)</li>
+    <li>A OR B Question</li>
+  </ul>
+
+  <h4>Step 5: Enter Question Details</h4>
+  <p>Type the Question.</p>
+  <p>Enter Answer Lines.</p>
+  <p>Enter Marks.</p>
+
+  <h4>Step 6: Preview</h4>
+  <p>Click on the "Preview" button to see the Question Paper layout.</p>
+
+  <h4>Step 7: Export PDF</h4>
+  <p>Click on the "Export PDF" button to download the Question Paper.</p>
+
+  <h4>Important Notes</h4>
+  <ul>
+    <li>Always click Preview before exporting PDF.</li>
+    <li>Do not leave Marks empty.</li>
+    <li>Use correct Section labels.</li>
+    <li>Check all questions before exporting.</li>
+  </ul>
+    </ul>
+ <h3>📘 యూజర్ మాన్యువల్ – ప్రశ్నాపత్రం జనరేటర్</h3>
+
+  <h4>దశ 1: ప్రాథమిక వివరాలు నమోదు చేయండి</h4>
+  <p>కాలేజ్ పేరు, క్లాస్ మరియు సబ్జెక్ట్ నమోదు చేయండి.</p>
+
+  <h4>దశ 2: సెక్షన్ జోడించండి</h4>
+  <p>కొత్త సెక్షన్ కోసం "Add Section" బటన్ క్లిక్ చేయండి.</p>
+
+  <h4>దశ 3: సెక్షన్ వివరాలు నమోదు చేయండి</h4>
+  <p>సెక్షన్ పేరు నమోదు చేయండి (A / B / C మొదలైనవి).</p>
+  <p>ఇంటర్నల్ టైటిల్ నమోదు చేయండి (ఐచ్చికం – ఉదా: Any 5 Questions).</p>
+
+  <h4>దశ 4: ప్రశ్నలు జోడించండి</h4>
+  <p>ప్రశ్న రకాన్ని ఎంచుకోండి:</p>
+  <ul>
+    <li>వివరణాత్మక ప్రశ్న</li>
+    <li>బహుళ ఎంపిక ప్రశ్న (MCQ)</li>
+    <li>A లేదా B ప్రశ్న</li>
+  </ul>
+
+  <h4>దశ 5: ప్రశ్న వివరాలు నమోదు చేయండి</h4>
+  <p>ప్రశ్న టైప్ చేయండి.</p>
+  <p>జవాబు రాయడానికి లైన్ల సంఖ్య ఇవ్వండి.</p>
+  <p>మార్కులు నమోదు చేయండి.</p>
+
+  <h4>దశ 6: ప్రివ్యూ చూడండి</h4>
+  <p>ప్రశ్నాపత్రం ఎలా ఉందో చూడటానికి "Preview" బటన్ క్లిక్ చేయండి.</p>
+
+  <h4>దశ 7: PDF డౌన్‌లోడ్ చేయండి</h4>
+  <p>PDF రూపంలో డౌన్‌లోడ్ చేయడానికి "Export PDF" బటన్ క్లిక్ చేయండి.</p>
+
+  <h4>ముఖ్యమైన సూచనలు</h4>
+  <ul>
+    <li>PDF ఎక్స్‌పోర్ట్ చేయడానికి ముందు తప్పకుండా Preview చూడండి.</li>
+    <li>మార్కులు ఖాళీగా వదలకండి.</li>
+    <li>సరైన సెక్షన్ లేబుల్స్ ఉపయోగించండి.</li>
+    <li>అన్ని ప్రశ్నలు సరిచూసిన తర్వాతే PDF తీసుకోండి.</li>
+  </ul>
+  </div>
+</div>
+
+<script>
+function openManual(){
+ document.getElementById("userManual").style.display="block";
+}
+function closeManual(){
+ document.getElementById("userManual").style.display="none";
+}
+
+function addSection(){
+ let div=document.createElement("div");
+ div.className="section";
+ div.innerHTML=`
+ <input class="sec-label" placeholder="Section A / B">
+ <input class="sec-title" placeholder="Internal Title Any of 5 questions (Optional)">
+ <button onclick="addDesc(this)">Add Descriptive</button>
+ <button onclick="addMCQ(this)">Add MCQ</button>
+ <button onclick="addAOR(this)">Add A OR B</button>
+ <div class="q-area"></div>
+ `;
+ document.getElementById("sections").appendChild(div);
+}
+
+function addDesc(btn){
+ let q=document.createElement("div");
+ q.className="question-box";
+ q.innerHTML=`
+ <textarea placeholder="Enter Question"></textarea>
+ <input placeholder="Answer Lines" value="3">
+ <input placeholder="Marks">
+ `;
+ btn.parentElement.querySelector(".q-area").appendChild(q);
+}
+
+function addMCQ(btn){
+ let q=document.createElement("div");
+ q.className="question-box";
+ q.innerHTML=`
+ <textarea placeholder="MCQ Question"></textarea>
+ <input placeholder="A">
+ <input placeholder="B">
+ <input placeholder="C">
+ <input placeholder="D">
+ <input placeholder="Marks">
+ `;
+ btn.parentElement.querySelector(".q-area").appendChild(q);
+}
+
+function addAOR(btn){
+ let q=document.createElement("div");
+ q.className="question-box";
+ q.innerHTML=`
+ <textarea placeholder="Question A"></textarea>
+ <textarea placeholder="Question B"></textarea>
+ <input placeholder="Answer Lines" value="3">
+ <input placeholder="Marks">
+ `;
+ btn.parentElement.querySelector(".q-area").appendChild(q);
+}
+
+function withQ(t){
+ return t.trim().endsWith("?") ? t.trim() : t.trim()+"?";
+}
+
+function generatePaper(){
+ document.getElementById("preview").innerHTML = "";
+
+ let html = `
+ <div class="pdf-header">
+   <h2>${college.value || "COLLEGE NAME"}</h2>
+   <h4>${className.value || "CLASS"} - ${subject.value || "SUBJECT"}</h4>
+  <div class="student-box">
+   Student Name: ___________________<br>
+   Student Roll No: ___________________
+ </div></div>
+
+ 
+ `;
+
+ document.querySelectorAll(".section").forEach(sec=>{
+ let secLabel=sec.querySelector(".sec-label").value||"";
+ let title=sec.querySelector(".sec-title").value;
+
+ html+=`<h3> ${secLabel}</h3>`;
+ if(title) html+=`<h4>${title}</h4>`;
+ html+="<ol>";
+
+ sec.querySelectorAll(".question-box").forEach(q=>{
+ let ta=q.querySelectorAll("textarea");
+ let inp=q.querySelectorAll("input");
+ let marks=inp[inp.length-1].value||0;
+
+ if(inp.length===5){
+ html+=`
+ <li>${withQ(ta[0].value)} <span class="marks">(${marks}M)</span>
+ <div class="option-line">A. ${inp[0].value}</div>
+ <div class="option-line">B. ${inp[1].value}</div>
+ <div class="option-line">C. ${inp[2].value}</div>
+ <div class="option-line">D. ${inp[3].value}</div></li>`;
+ }
+
+ else if(ta.length===2){
+ let lines=inp[0].value;
+ html+=`<li>A) ${withQ(ta[0].value)} <span class="marks">(${marks}M)</span>`;
+ for(let i=0;i<lines;i++) html+=`<div class="dotted-line"></div>`;
+ html+=`<div class="or-text">OR</div>
+ B) ${withQ(ta[1].value)}`;
+ for(let i=0;i<lines;i++) html+=`<div class="dotted-line"></div>`;
+ html+=`</li>`;
+ }
+
+ else{
+ let lines=inp[0].value;
+ html+=`<li>${withQ(ta[0].value)} <span class="marks">(${marks}M)</span>`;
+ for(let i=0;i<lines;i++) html+=`<div class="dotted-line"></div>`;
+ html+=`</li>`;
+ }
+ });
+
+ html+="</ol>";
+ });
+
+ document.getElementById("preview").innerHTML = html;
+}
+
+function exportPDF(){
+  generatePaper();
+  const element = document.getElementById("preview");
+
+  html2pdf().set({
+    margin: 10,
+    filename: "QuestionPaper.pdf",
+    html2canvas: { scale: 2, scrollY: -window.scrollY },
+    jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+  }).from(element).save();
+}
+</script>
+
+</body>
+</html>

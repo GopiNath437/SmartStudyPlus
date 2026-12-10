@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Attendance Register</title>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js"></script>
+
+<style>
+body{font-family:Arial;background:#eef2f7;padding:10px}
+.mainBox{width:75%;margin:auto;background:#fff;padding:15px;border-radius:10px}
+.sectionBox{background:#f3f3f3;padding:12px;border-radius:8px;margin-bottom:15px}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{border:1px solid #333;padding:6px;text-align:center}
+th{background:#007bff;color:white}
+button{padding:8px 15px;margin-top:10px;cursor:pointer;margin-right:5px}
+#resultTable tr:nth-child(even){background:#f0f8ff}
+#resultTable tr:nth-child(odd){background:#ffffff}
+[contenteditable]{background:#fff8dc;}
+
+/* USER MANUAL POPUP */
+#manualPopup{
+  display:none;
+  position:fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  background:rgba(0,0,0,.6);
+  justify-content:center;
+  align-items:center;
+  z-index:9999;
+}
+.manualBox{
+  background:white;
+  width:70%;
+  padding:20px;
+  border-radius:10px;
+  max-height:90%;
+  overflow:auto;
+}
+</style>
+</head>
+
+<body>
+
+<h2 style="text-align:center;color:#007bff">
+📘 Attendance Register
+<button style="float:right" onclick="openManual()">User Manual</button>
+</h2>
+
+<div class="mainBox">
+
+<div class="sectionBox">
+<label>Upload Student Excel (Roll, Name)</label>
+<input type="file" id="uploadExcel">
+<div id="fileInfo" style="margin-top:8px;color:green;font-weight:bold"></div>
+</div>
+
+<div class="sectionBox">
+<label>Date</label>
+<input type="date" id="attDate">
+
+<label>Period</label>
+<select id="period">
+<option value="1">Period 1</option>
+<option value="2">Period 2</option>
+<option value="3">Period 3</option>
+<option value="4">Period 4</option>
+<option value="5">Period 5</option>
+<option value="6">Period 6</option>
+</select>
+
+<button onclick="prepareAttendance()">Load Students</button>
+</div>
+
+<div id="rollList" class="sectionBox" style="display:none"></div>
+
+<button onclick="saveAttendance()" id="saveBtn" style="display:none">Save Attendance</button>
+<button onclick="clearAll()" id="clearAllBtn" style="display:none">Clear All</button>
+<button onclick="downloadExcel()" id="downloadBtn" style="display:none">Download Excel</button>
+
+<table id="resultTable" style="display:none"></table>
+
+</div>
+
+<!-- ✅ USER MANUAL POPUP -->
+<div id="manualPopup">
+  <div class="manualBox">
+    
+    <h2 style="text-align:center;color:#007bff;margin-bottom:10px;">
+      📘 User Manual / వినియోగదారుల మార్గదర్శిని
+    </h2>
+    
+    <p style="text-align:center;color:#555;font-size:14px;">
+      Please read these instructions carefully before using the Attendance System.
+    </p>
+
+    <hr>
+
+    <!-- BASIC USAGE - TELUGU -->
+    <h3 style="color:#28a745;">🟢 ప్రాథమిక విధానం – తెలుగు</h3>
+    <ul>
+      <li><b>దశ 1:</b> విద్యార్థుల Excel అప్లోడ్ చేయండి (A కాలమ్ – Roll, B కాలమ్ – Name).</li>
+      <li><b>దశ 2:</b> తేదీ మరియు పీరియడ్ ఎంచుకోండి.</li>
+      <li><b>దశ 3:</b> <b>Load Students</b> క్లిక్ చేయండి.</li>
+      <li><b>దశ 4:</b> హాజరైన విద్యార్థులకు ✅ టిక్ చేయండి.</li>
+      <li><b>దశ 5:</b> <b>Save Attendance</b> క్లిక్ చేయండి.</li>
+      <li><b>దశ 6:</b> అవసరమైతే ఎప్పుడైనా Excel డౌన్లోడ్ చేయండి.</li>
+    </ul>
+
+    <!-- IMPORTANT INSTRUCTIONS - TELUGU -->
+    <h3 style="color:#dc3545;">⚠️ ముఖ్య సూచనలు – తెలుగు</h3>
+    <ul>
+      <li>రోజుల వారీగా అదే విద్యార్థులకు హాజరు నమోదు చేయాలంటే, ప్రతీ రోజు కూడా <b>అదే Excel ఫైల్</b> అప్లోడ్ చేయాలి. పాత డేటా ఆటోమేటిక్‌గా తిరిగి వస్తుంది మరియు కొత్త డేటా అందులోకి జత అవుతుంది.</li>
+      <li>మీరు <b>వేరే Excel ఫైల్</b> అప్లోడ్ చేస్తే, అది పూర్తిగా <b>కొత్త హాజరు రిజిస్టర్</b> గా పని చేస్తుంది.</li>
+      <li>పట్టికలో ఉన్న <b>మొదటి వరుస Editable</b>. అక్కడ <b>Attendance Title</b> టైప్ చేయవచ్చు. అదే Title Excel ఫైల్ పేరు మరియు మొదటి వరుసలో కనిపిస్తుంది.</li>
+      <li><b>% కాలమ్</b> హాజరు శాతాన్ని చూపిస్తుంది మరియు Excel లో అది <b>సరైన Percentage Format</b> లో సేవ్ అవుతుంది.</li>
+      <li><b>Clear All</b> బటన్ నొక్కితే ప్రస్తుత Excel ఫైల్ కు సంబంధించిన <b>మొత్తం హాజరు శాశ్వతంగా తొలగిపోతుంది</b>.</li>
+      <li>ఈ యాప్ <b>ఒకసారి ఓపెన్ అయిన తర్వాత Offline లో కూడా పని చేస్తుంది</b>.</li>
+      <li>హాజరు డేటా మీ <b>బ్రౌజర్ లోకల్ స్టోరేజీలో</b> భద్రపరచబడుతుంది. బ్రౌజర్ డేటా క్లియర్ చేస్తే హాజరు డేటా కూడా పోతుంది.</li>
+      ✅ సూచన: Clear All నొక్కేముందు లేదా browser history/లోకల్ స్టోరేజ్ క్లియర్ చేయడానికి ముందు, Excel డౌన్లోడ్ చేసి బ్యాకప్ తీసుకోవడం మర్చిపోకండి.
+    </ul>
+
+    <hr>
+
+    <!-- BASIC USAGE - ENGLISH -->
+    <h3 style="color:#28a745;">🟢 Basic Usage – English</h3>
+    <ul>
+      <li><b>Step 1:</b> Upload Student Excel (Roll No in Column A, Name in Column B).</li>
+      <li><b>Step 2:</b> Select Date and Period.</li>
+      <li><b>Step 3:</b> Click <b>Load Students</b>.</li>
+      <li><b>Step 4:</b> Tick ✅ Present students.</li>
+      <li><b>Step 5:</b> Click <b>Save Attendance</b>.</li>
+      <li><b>Step 6:</b> Click <b>Download Excel</b> anytime.</li>
+    </ul>
+
+    <!-- IMPORTANT INSTRUCTIONS - ENGLISH -->
+    <h3 style="color:#dc3545;">⚠️ Important Instructions – English</h3>
+    <ul>
+      <li>To mark <b>daily attendance for the same students</b>, always upload the <b>same Excel file</b>. Previous attendance will be <b>auto-restored</b> and new data will be <b>appended</b>.</li>
+      <li>If a <b>different Excel file</b> is uploaded, it will be treated as a <b>new fresh register</b>.</li>
+      <li>The <b>first row of the table is editable</b>. You can type the <b>Attendance Title</b>. The same title will appear in the <b>Excel file name and first row</b>.</li>
+      <li>The <b>% column</b> shows attendance percentage and is saved in <b>proper percentage format</b> in Excel.</li>
+      <li><b>Clear All</b> button will permanently delete <b>all attendance data of the current Excel file</b>.</li>
+      <li>This application works <b>offline</b> after the page is loaded once.</li>
+      <li>Attendance data is stored in your <b>browser local storage</b>. If browser data is cleared, attendance will be lost.</li>
+      ✅ Tip: Before clicking Clear All or clearing browser history/local storage, make sure to download the Excel file as a backup.
+    </ul>
+
+    <div style="text-align:center;margin-top:20px;">
+      <button onclick="closeManual()" style="padding:8px 20px;border:none;border-radius:5px;background:#007bff;color:#fff;cursor:pointer;">
+        Close
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let students = [];
+let attendanceData = {};
+let storageKey = "";
+let attendanceTitle = "Attendance";
+
+uploadExcel.addEventListener("change", function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+
+  storageKey = "attendance_" + file.name;
+  fileInfo.innerText = "Loaded File: " + file.name;
+
+  const stored = localStorage.getItem(storageKey);
+  attendanceData = stored ? JSON.parse(stored) : {};
+
+  const reader = new FileReader();
+  reader.onload = function(evt){
+    const wb = XLSX.read(new Uint8Array(evt.target.result), {type:"array"});
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(sheet,{header:1});
+    students = [];
+    rows.slice(1).forEach(r=>{
+      if(r[0]) students.push({ roll: r[0], name: r[1] || "" });
+    });
+    alert("✅ Excel Loaded Successfully!");
+  };
+  reader.readAsArrayBuffer(file);
+});
+
+function getDP(){
+  return attDate.value + " / " + period.value + "P";
+}
+
+function prepareAttendance(){
+  if(students.length === 0){ alert("Upload Excel first!"); return; }
+  if(!attDate.value){ alert("Select a date!"); return; }
+
+  const dp = getDP();
+  rollList.innerHTML = "<b>Mark Present</b><br><br>";
+
+  students.forEach(s=>{
+    const checked = attendanceData[s.roll]?.[dp] === "P" ? "checked" : "";
+    rollList.innerHTML += `
+      <div style="display:flex;justify-content:space-between;width:260px">
+        <span>${s.roll}</span>
+        <span>${s.name}</span>
+        <input type="checkbox" value="${s.roll}" ${checked}>
+      </div>`;
+  });
+
+  rollList.style.display="block";
+  saveBtn.style.display="inline";
+  clearAllBtn.style.display="inline";
+  downloadBtn.style.display="inline";
+
+  renderTable();
+}
+
+function saveAttendance(){
+  const dp = getDP();
+  const selected = [...document.querySelectorAll("#rollList input:checked")].map(c=>c.value);
+
+  students.forEach(s=>{
+    if(!attendanceData[s.roll]) attendanceData[s.roll] = {};
+    attendanceData[s.roll][dp] = selected.includes(String(s.roll)) ? "P" : "AB";
+  });
+
+  const titleCell = document.getElementById("titleCell");
+  if(titleCell) attendanceTitle = titleCell.innerText.trim() || "Attendance";
+
+  localStorage.setItem(storageKey, JSON.stringify(attendanceData));
+
+  alert("✅ Attendance Saved Successfully!");
+
+  renderTable();
+}
+
+function clearAll(){
+  if(!confirm("Clear all attendance?")) return;
+  attendanceData = {};
+  localStorage.setItem(storageKey, JSON.stringify(attendanceData));
+  renderTable();
+}
+
+function renderTable(){
+  const table = resultTable;
+  table.style.display = "table";
+
+  const allPeriods = new Set();
+  Object.values(attendanceData).forEach(obj=>{
+    Object.keys(obj).forEach(p=>allPeriods.add(p));
+  });
+  const P = [...allPeriods];
+
+  let html = `
+  <tr>
+    <th id="titleCell" contenteditable="true"
+    colspan="${3 + P.length + 1}"
+    style="background:#ffeb3b;color:#000;
+    font-size:16px;text-align:center;">
+    ${attendanceTitle}
+    </th>
+  </tr>`;
+
+  html += "<tr><th>S.No</th><th>Roll No</th><th>Name</th>";
+  P.forEach(p=> html += `<th>${p}</th>`);
+  html += "<th>%</th></tr>";
+
+  students.forEach((s,i)=>{
+    let presentCount = 0;
+    html += `<tr><td>${i+1}</td><td>${s.roll}</td><td>${s.name}</td>`;
+    P.forEach(p=>{
+      const v = attendanceData[s.roll]?.[p] || "AB";
+      if(v === "P") presentCount++;
+      const style = v === "AB" ? "style='color:red;font-weight:bold'" : "";
+      html += `<td ${style}>${v}</td>`;
+    });
+    const perc = P.length ? ((presentCount / P.length) * 100).toFixed(1) + "%" : "0%";
+    html += `<td>${perc}</td></tr>`;
+  });
+
+  // Bottom row: Total Present
+  html += `<tr><td colspan="3"><b>Total Present</b></td>`;
+  P.forEach(p=>{
+    let total = 0;
+    students.forEach(s=>{
+      if(attendanceData[s.roll]?.[p] === "P") total++;
+    });
+    html += `<td>${total}</td>`;
+  });
+  html += `<td>-</td></tr>`;
+
+  // Bottom row: Total Absent
+  html += `<tr><td colspan="3"><b>Total Absent</b></td>`;
+  P.forEach(p=>{
+    let total = 0;
+    students.forEach(s=>{
+      if(attendanceData[s.roll]?.[p] !== "P") total++;
+    });
+    html += `<td>${total}</td>`;
+  });
+  html += `<td>-</td></tr>`;
+
+  table.innerHTML = html;
+}
+
+/* ✅ EXCEL WITH BORDERS + AUTO WIDTH */
+async function downloadExcel(){
+  const table = document.getElementById("resultTable");
+  if(table.rows.length === 0){
+    alert("No data to download!");
+    return;
+  }
+
+  const titleCell = document.getElementById("titleCell");
+  let filename = titleCell ? titleCell.innerText.trim() : "Attendance";
+  filename = filename.replace(/[\\/:*?"<>|]/g,"_") + ".xlsx";
+
+  const workbook = new ExcelJS.Workbook();
+  const worksheet = workbook.addWorksheet("Attendance");
+
+  const data = [];
+  for(let r=0; r<table.rows.length; r++){
+    const row = [];
+    for(let c=0; c<table.rows[r].cells.length; c++){
+      row.push(table.rows[r].cells[c].innerText);
+    }
+    data.push(row);
+  }
+
+  worksheet.addRows(data);
+
+  worksheet.columns.forEach(column => {
+    let maxLength = 10;
+    column.eachCell({ includeEmpty: true }, cell => {
+      const len = cell.value ? cell.value.toString().length : 0;
+      maxLength = Math.max(maxLength, len + 2);
+    });
+    column.width = maxLength;
+  });
+
+  worksheet.eachRow(row => {
+    row.eachCell(cell => {
+      cell.border = {
+        top: {style:'thin'},
+        left: {style:'thin'},
+        bottom: {style:'thin'},
+        right: {style:'thin'}
+      };
+      cell.alignment = { horizontal: "center", vertical: "middle" };
+    });
+  });
+
+  const buffer = await workbook.xlsx.writeBuffer();
+  const blob = new Blob([buffer], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  });
+
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  link.click();
+}
+
+/* ✅ USER MANUAL OPEN / CLOSE */
+function openManual(){
+  document.getElementById("manualPopup").style.display="flex";
+}
+function closeManual(){
+  document.getElementById("manualPopup").style.display="none";
+}
+</script>
+
+</body>
+</html>

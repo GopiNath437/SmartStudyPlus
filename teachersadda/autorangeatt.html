@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Attendance Register</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+
+<style>
+body{font-family:Arial;background:#eef2f7;padding:10px}
+.mainBox{width:85%;margin:auto;background:#fff;padding:15px;border-radius:10px;box-shadow:0 0 10px #bbb}
+.sectionBox{background:#f3f3f3;padding:12px;border-radius:8px;margin-bottom:15px}
+
+#manualPopup{
+position:fixed;top:0;left:0;width:100%;height:100%;
+background:rgba(0,0,0,0.6);display:none;
+align-items:center;justify-content:center;z-index:9999
+}
+.manualBox{
+width:70%;max-height:80%;background:#fff;
+padding:20px;border-radius:10px;overflow-y:auto
+}
+.closeBtn{
+background:red;color:#fff;padding:6px 12px;
+border:none;border-radius:6px;float:right;cursor:pointer
+}
+
+h2{text-align:center;color:#007bff}
+label{font-weight:bold}
+input,select{width:100%;padding:8px;margin-top:5px;border-radius:5px;border:1px solid #888}
+button{padding:10px;background:#007bff;color:#fff;border:none;border-radius:10px;cursor:pointer;margin-top:10px}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{border:1px solid #333;padding:8px;text-align:center}
+th{background:#007bff;color:#fff}
+tr:nth-child(even){background:#f0f8ff}
+</style>
+</head>
+
+<body>
+
+<!-- USER MANUAL POPUP -->
+<div id="manualPopup">
+<div class="manualBox">
+<button class="closeBtn" onclick="closeManual()">X</button>
+
+<h3>📘 Attendance Register – User Manual</h3>
+
+ <!-- TELUGU -->
+    <p style="color:#5B21B6; font-size:16px; line-height:1.8; font-weight:400;">
+      <b>తెలుగు:</b><br><br>
+
+      1. హాజరు ప్రారంభించడానికి ముందు <b>College Name, Class, Academic Year</b> నమోదు చేయండి.<br>
+      2. <b>Roll Range</b> నమోదు చేయండి (ఉదాహరణ: 028-1001 నుండి 028-1010 వరకు).<br>
+      3. అవసరమైతే <b>Extra Columns</b> (Father Name, Mobile Number లాంటివి) జోడించండి.<br>
+      4. <b>Load Register</b> క్లిక్ చేసి విద్యార్థుల జాబితా తెరపైకి తీసుకురాలు.<br>
+      5. <b>Date & Period</b> ఎంచుకొని <b>Mark Attendance</b> క్లిక్ చేయండి.<br>
+      6. హాజరు ఉన్న విద్యార్థులకు ✅ <b>Checkbox Tick</b> చేయండి.<br>
+      7. <b>Save Attendance</b> పై క్లిక్ చేయండి.<br>
+      8. <b>P = ఆకుపచ్చ</b>, <b>AB = ఎరుపు</b> రంగులో ఆటోమేటిక్‌గా కనిపిస్తుంది.<br>
+      9. <b>Download Excel</b> క్లిక్ చేస్తే పూర్తి హాజరు రిపోర్ట్ వస్తుంది.<br>
+      10. <b>% కాలమ్</b> హాజరు శాతం చూపిస్తుంది మరియు Excel లో సరైన Percentage Format లో సేవ్ అవుతుంది.<br><br>
+
+      <b>ముఖ్య సూచనలు:</b><br>
+      • రోజువారీగా అదే విద్యార్థులకు హాజరు నమోదు చేయాలంటే, ప్రతీ రోజు కూడా <b>అదే College Name, Class, Roll Range</b> ఇవ్వాలి. అప్పుడు పాత డేటా ఆటోమేటిక్‌గా తిరిగి వస్తుంది మరియు కొత్త డేటా అందులోకి జత అవుతుంది.<br>
+      • మీరు వేరే డేటా ఇస్తే, అది పూర్తిగా <b>కొత్త హాజరు రిజిస్టర్</b> గా పని చేస్తుంది.<br>
+      • <b>Clear All</b> బటన్ నొక్కితే, ప్రస్తుత రిజిస్టర్‌కు సంబంధించిన మొత్తం హాజరు డేటా <b>శాశ్వతంగా తొలగిపోతుంది</b>.<br>
+      • ఈ యాప్ ఒకసారి ఓపెన్ అయిన తర్వాత <b>ఇంటర్నెట్ లేకపోయినా (Offline)</b> కూడా పని చేస్తుంది.<br>
+      • హాజరు డేటా మీ <b>బ్రౌజర్ లోకల్ స్టోరేజ్</b> లో భద్రపరచబడుతుంది. మీరు browser data / history clear చేస్తే, హాజరు డేటా కూడా తొలగిపోతుంది.<br>
+      • ✅ <b>సూచన:</b> <b>Clear All</b> నొక్కేముందు లేదా <b>Browser Data</b> క్లియర్ చేయడానికి ముందు తప్పనిసరిగా <b>Excel డౌన్లోడ్ చేసి బ్యాకప్</b> తీసుకోవడం మర్చిపోకండి.
+    </p>
+ <hr style="margin:20px 0;">
+
+<b>English:</b><br><br>
+1. Enter <b>College Name, Class, Academic Year</b> before starting attendance.<br>
+      2. Enter <b>Roll Range</b> (Example: 028-1001 to 028-1010).<br>
+      3. Add <b>Extra Columns</b> like Father Name, Mobile Number if required.<br>
+      4. Click on <b>Load Register</b> to generate the student list.<br>
+      5. Select <b>Date & Period</b> and click on <b>Mark Attendance</b>.<br>
+      6. Tick ✅ the checkbox for <b>Present</b> students.<br>
+      7. Click <b>Save Attendance</b> to store the data.<br>
+      8. <b>P = Green</b>, <b>AB = Red</b> will be shown automatically.<br>
+      9. Click <b>Download Excel</b> to get the full attendance report.<br>
+      10. The <b>% column</b> shows the attendance percentage and it will be saved in proper percentage format in Excel.<br><br>
+
+      <b>Important Notes:</b><br>
+      • If you enter the <b>same College Name, Class and Roll Range</b> on different days, the old data will be loaded automatically and new attendance will be added.<br>
+      • If you enter different data, it will be treated as a <b>new attendance register</b>.<br>
+      • Clicking <b>Clear All</b> will permanently delete the attendance of the current register.<br>
+      • Once the app is opened, it also works in <b>Offline mode</b>.<br>
+      • Attendance data is saved in the <b>browser local storage</b>. If browser data is cleared, attendance will also be lost.<br>
+      • ✅ <b>Suggestion:</b> Always <b>download Excel backup</b> before clicking Clear All or clearing browser data.
+    </p>
+
+   
+   
+
+</div>
+</div>
+
+<h2>📘 Attendance Register</h2>
+
+<div class="mainBox">
+
+<div class="sectionBox">
+<label>College Name</label>
+<input id="college">
+
+<label>Class</label>
+<input id="classInput">
+
+<label>Academic Year</label>
+<input id="acadmicInput">
+
+<label>Roll Range</label>
+<input id="rollRangeInput">
+
+<label>Extra Columns</label>
+<input id="extraColsInput">
+
+<button onclick="loadRegister()">Load Register</button>
+</div>
+
+<div class="sectionBox" id="attBox" style="display:none">
+<label>Date</label>
+<input type="date" id="attDate">
+
+<label>Period</label>
+<select id="period">
+<option>1</option><option>2</option><option>3</option>
+<option>4</option><option>5</option><option>6</option>
+</select>
+
+<button onclick="showRolls()">Mark Attendance</button>
+</div>
+
+<div class="sectionBox" id="rollList" style="display:none"></div>
+
+<button id="saveBtn" style="display:none" onclick="saveAttendance()">Save Attendance</button>
+<button onclick="downloadExcel()">Download Excel</button>
+<button onclick="openManual()">📘 User Manual</button>
+<button onclick="clearAll()">Clear All</button>
+
+<table id="resultTable" style="display:none"></table>
+
+</div>
+
+<script>
+const college=document.getElementById("college");
+const classInput=document.getElementById("classInput");
+const acadmicInput=document.getElementById("acadmicInput");
+const rollRangeInput=document.getElementById("rollRangeInput");
+const extraColsInput=document.getElementById("extraColsInput");
+const attBox=document.getElementById("attBox");
+const rollList=document.getElementById("rollList");
+const saveBtn=document.getElementById("saveBtn");
+const resultTable=document.getElementById("resultTable");
+const attDate=document.getElementById("attDate");
+const period=document.getElementById("period");
+const manualPopup=document.getElementById("manualPopup");
+
+let rollRange=[],extraColsTitles=[],attendanceData={};
+
+function openManual(){manualPopup.style.display="flex";}
+function closeManual(){manualPopup.style.display="none";}
+
+function storageKey(){
+return college.value+"_"+classInput.value+"_"+acadmicInput.value+"_"+rollRangeInput.value;
+}
+
+function parseRolls(str){
+let parts=str.split("to");
+let start=parts[0].trim(),end=parts[1].trim();
+let prefix=start.replace(/\d+$/,'');
+let a=parseInt(start.replace(prefix,'')),b=parseInt(end.replace(prefix,''));
+let width=start.replace(prefix,'').length;
+let arr=[];
+for(let i=a;i<=b;i++) arr.push(prefix+String(i).padStart(width,'0'));
+return arr;
+}
+
+function loadRegister(){
+rollRange=parseRolls(rollRangeInput.value);
+extraColsTitles=extraColsInput.value.split(",").map(x=>x.trim()).filter(x=>x);
+attendanceData=JSON.parse(localStorage.getItem(storageKey())||"{}");
+attBox.style.display="block";
+}
+
+function getDP(){ return attDate.value; }
+
+function showRolls(){
+const dp=getDP();
+rollList.innerHTML=`<h3>Select Present (${dp})</h3>`;
+rollRange.forEach(r=>{
+let checked=attendanceData[r]?.[dp]==="P"?"checked":"";
+rollList.innerHTML+=`${r} <input type="checkbox" value="${r}" ${checked}><br>`;
+});
+rollList.style.display="block";
+saveBtn.style.display="block";
+renderTable();
+}
+
+function saveAttendance(){
+const dp=getDP();
+document.querySelectorAll("#rollList input").forEach(cb=>{
+let r=cb.value;
+if(!attendanceData[r]) attendanceData[r]={};
+attendanceData[r][dp]=cb.checked?"P":"AB";
+});
+localStorage.setItem(storageKey(),JSON.stringify(attendanceData));
+renderTable();
+}
+
+function renderTable(){
+let allDates=new Set();
+rollRange.forEach(r=>{
+if(attendanceData[r])
+Object.keys(attendanceData[r]).forEach(p=>allDates.add(p));
+});
+let P=[...allDates];
+
+let html=`<tr><th>S.No</th><th>Roll No</th><th>Name</th>`;
+extraColsTitles.forEach(c=>html+=`<th>${c}</th>`);
+P.forEach(p=>html+=`<th>${p}</th>`);
+html+=`<th>%</th></tr>`;
+
+let sno=1,totals={},absents={};
+P.forEach(p=>{totals[p]=0;absents[p]=0});
+
+rollRange.forEach(r=>{
+html+=`<tr><td>${sno++}</td><td>${r}</td><td contenteditable></td>`;
+extraColsTitles.forEach(()=>html+=`<td contenteditable></td>`);
+let pres=0;
+
+P.forEach(p=>{
+let v=attendanceData[r]?.[p]||"AB";
+if(v==="P"){pres++;totals[p]++}else absents[p]++;
+let color=v==="AB"?"red":"green";
+html+=`<td style="color:${color};font-weight:bold">${v}</td>`;
+});
+
+let per=P.length?((pres/P.length)*100).toFixed(2)+"%":"0%";
+html+=`<td>${per}</td></tr>`;
+});
+
+html+=`<tr><td colspan="${3+extraColsTitles.length}">Total Present</td>`;
+P.forEach(p=>html+=`<td>${totals[p]}</td>`);html+=`<td>-</td></tr>`;
+
+html+=`<tr><td colspan="${3+extraColsTitles.length}">Total Absent</td>`;
+P.forEach(p=>html+=`<td>${absents[p]}</td>`);html+=`<td>-</td></tr>`;
+
+resultTable.innerHTML=html;
+resultTable.style.display="table";
+}
+
+async function downloadExcel(){
+const wb=new ExcelJS.Workbook();
+const ws=wb.addWorksheet("Attendance");
+
+ws.addRow(["College",college.value]);
+ws.addRow(["Class",classInput.value]);
+ws.addRow(["Academic Year",acadmicInput.value]);
+ws.addRow([]);
+
+let dates=new Set();
+rollRange.forEach(r=>{
+if(attendanceData[r])
+Object.keys(attendanceData[r]).forEach(p=>dates.add(p));
+});
+let P=[...dates];
+
+ws.addRow(["S.No","Roll No","Name",...extraColsTitles,...P,"%"]).font={bold:true};
+
+let sno=1,totals={},absents={};
+P.forEach(p=>{totals[p]=0;absents[p]=0});
+
+rollRange.forEach(r=>{
+let row=[sno++,r,""];
+extraColsTitles.forEach(()=>row.push(""));
+let pres=0;
+
+P.forEach(p=>{
+let v=attendanceData[r]?.[p]||"AB";
+if(v==="P"){pres++;totals[p]++}else absents[p]++;
+row.push(v);
+});
+let per=P.length?((pres/P.length)*100).toFixed(2)+"%":"0%";
+row.push(per);
+let rr=ws.addRow(row);
+
+rr.eachCell(c=>{
+if(c.value==="AB") c.font={color:{argb:"FFFF0000"}};
+if(c.value==="P") c.font={color:{argb:"FF008000"}};
+c.border={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}};
+});
+});
+
+ws.addRow(["","Total Present","",...extraColsTitles.map(()=>""),...Object.values(totals),"-"]);
+ws.addRow(["","Total Absent","",...extraColsTitles.map(()=>""),...Object.values(absents),"-"]);
+
+ws.columns.forEach(col=>{
+let max=0;
+col.eachCell({includeEmpty:true},c=>{
+max=Math.max(max,(c.value||"").toString().length);
+});
+col.width=max+2;
+});
+
+const buf=await wb.xlsx.writeBuffer();
+const blob=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+const link=document.createElement("a");
+link.href=URL.createObjectURL(blob);
+link.download="Attendance.xlsx";
+link.click();
+}
+
+function clearAll(){
+if(confirm("Clear all data?")){
+localStorage.clear();
+location.reload();
+}}
+</script>
+
+</body>
+</html>

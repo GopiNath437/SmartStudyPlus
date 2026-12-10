@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Internal Marks Sheet</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f3f4f6;padding:20px;}
+.container{max-width:1200px;margin:0 auto;}
+table{width:100%;border-collapse:collapse;table-layout: fixed;margin-top:12px;}
+th, td{border:1px solid #000;padding:8px;text-align:center;cursor:text;word-wrap:break-word;border-collapse:collapse;}
+th{background-color:#dbeafe;}
+td{background-color:#f0f9ff;}
+button{padding:8px 12px;margin:4px;cursor:pointer;}
+.sheet-title{font-size:32px;font-weight:700;text-align:center;margin-bottom:20px;}
+@media print{
+  body * {visibility:hidden;}
+  #marksheet,#marksheet *{visibility:visible;}
+  #marksheet{position:absolute;top:0;left:0;width:100%;}
+  #marksheet th,#marksheet td{
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    border:1px solid #000 !important;
+    background-color:inherit !important;
+    color:inherit !important;
+  }
+}
+#manualModal{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;padding:20px;border:2px solid #000;max-width:600px;z-index:1000;box-shadow:0 4px 10px rgba(0,0,0,0.3);overflow:auto;max-height:80%;}
+#manualModal h3{margin-top:0;}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+<div class="container">
+<h1 contenteditable="true" 
+    style="text-align:center; color:blue; font-weight:bold; font-size:32px;">
+  Internal Marks Sheet
+</h1>
+
+<div>
+<label for="textColor">Text Color:</label>
+<input type="color" id="textColor" value="#000000">
+<label for="textFont">Font Style:</label>
+<select id="textFont">
+  <option value="Arial, sans-serif">Arial</option>
+  <option value="'Segoe UI', Tahoma">Segoe UI</option>
+  <option value="Georgia, serif">Georgia</option>
+  <option value="'Courier New', monospace">Courier New</option>
+  <option value="'Comic Sans MS', cursive">Comic Sans MS</option>
+</select>
+<label for="applyTo">Apply To:</label>
+<select id="applyTo">
+  <option value="cell">Selected Cell</option>
+  <option value="title">Title Row</option>
+  <option value="header">Header Row</option>
+  <option value="body">Body</option>
+</select>
+</div>
+
+<div>
+<input type="file" id="uploadExcel" accept=".xlsx,.xls" />
+<button onclick="addRow()">Add Row</button>
+<button onclick="printTable()">Print Table</button>
+<button onclick="exportPDF()">Save as PDF</button>
+<button onclick="exportExcel()">Save as Excel</button>
+<button onclick="showManual()">User Manual</button>
+</div>
+
+<table id="marksheet">
+  <thead>
+    <tr>
+      <th colspan="7" class="sheet-title">
+        <span id="sheetTitleText" contenteditable="true" style="display:inline-block;width:100%;">Internal Marks Sheet</span>
+      </th>
+    </tr>
+    <tr>
+      <th>S.No</th>
+      <th contenteditable="true">Roll No</th>
+      <th contenteditable="true">Student Name</th>
+      <th contenteditable="true">Internal 1</th>
+      <th contenteditable="true">Internal 2</th>
+      <th>Total</th>
+      <th>Avg/Best Of</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+</div>
+
+<div id="manualModal">
+  <h3>User Manual</h3>
+  <p style="color:#1E3A8A; font-family:'Segoe UI', Tahoma, sans-serif; font-size:16px; line-height:1.6; font-weight:500;">ENGLISH:<br>
+1. If you already have an Excel file with Roll No and Student Name, upload it using the 'Upload Excel' button. Otherwise, click 'Add Row' to manually add student rows.<br>
+2. Table headings (Roll No, Student Name, Internal 1, Internal 2, etc.) can be edited as per your requirement.<br>
+3. Internal 1 and Internal 2 marks can be edited directly in the table.<br>
+4. Total and Avg/Best Of are calculated automatically as you type.<br>
+5. Enter AB/ab in body cells to automatically mark the text red.<br>
+6. Press Enter in the title cell to add multiple lines in the title.<br>
+7. Use the color/font dropdown to style:
+   - Apply to "Selected Cell" to style one cell.
+   - Apply to "Title" to style the title row.
+   - Apply to "Header" to style the header row.
+   - Apply to "Body" to style all data cells.<br>
+8. Use 'Save as PDF' to download PDF with all colors, fonts, and borders.<br>
+9. Use 'Save as Excel' to download Excel.<br>
+10. Use 'Print Table' to print exactly as displayed on screen.</p>
+  
+<p style="color:#5B21B6; font-family:'Segoe UI', Tahoma, serif; font-size:16px; line-height:1.5; font-weight:400;">తెలుగు:<br>
+
+1. మీరు ఇప్పటికే రోల్ నంబర్ మరియు విద్యార్థి పేరుతో Excel ఫైల్ ఉంటే, 'Upload Excel' బటన్ ఉపయోగించి దాన్ని అప్‌లోడ్ చేయండి. లేకపోతే, 'Add Row' బటన్ నొక్కి విద్యార్థి రోలను మాన్యువల్‌గా జోడించండి.<br>
+2. టేబుల్ హెడ్డింగ్స్ (Roll No, Student Name, Internal 1, Internal 2, మొదలైనవి) ను మీ అవసరానుసారం మార్చుకోవచ్చు.<br>
+3. Internal 1 మరియు Internal 2 మార్క్స్‌ను నేరుగా టేబుల్‌లో సవరించవచ్చు.<br>
+4. Total మరియు Avg/Best Of ఆటోమేటిక్‌గా లెక్కించబడతాయి.<br>
+5. Body cells లో AB/ab ఎంటర్ చేస్తే టెక్స్ట్ ఆటోమాటిక్ గా ఎరుపు అవుతుంది.<br>
+6. టైటిల్ సెల్‌లో ఎంటర్ నొక్కడం ద్వారా మల్టీ-లైన్ టైటిల్ ఇవ్వవచ్చు.<br>
+7. రంగు/ఫాంట్ dropdown ఉపయోగించి స్టయిల్ చేయవచ్చు:
+   - "Selected Cell" ను ఎంచుకుంటే కేవలం ఆ సెల్ మీద మార్పులు వర్తిస్తాయి.
+   - "Title" ను ఎంచుకుంటే టైటిల్ రోకు స్టైల్ వర్తిస్తుంది.
+   - "Header" ను ఎంచుకుంటే హెడ్డర్ రోకు స్టైల్ వర్తిస్తుంది.
+   - "Body" ను ఎంచుకుంటే అన్ని డేటా సెల్స్ మీద స్టైల్ వర్తిస్తుంది.<br>
+8. 'Save as PDF' ద్వారా PDF డౌన్లోడ్ చేసుకోవచ్చు, అన్ని రంగులు, ఫాంట్స్, బార్డర్లు ప్రింట్ అవుతాయి.<br>
+9. 'Save as Excel' ద్వారా Excel ఫైల్ డౌన్లోడ్ చేసుకోవచ్చు.<br>
+10. 'Print Table' ద్వారా టేబుల్ స్క్రీన్ లో కనిపించే విధంగా ప్రింట్ అవుతుంది.</p>
+  <button onclick="closeManual()" style="margin-top:10px;">Close</button>
+</div>
+
+<script>
+const marksheet = document.getElementById('marksheet');
+let selectedCell = null;
+
+marksheet.addEventListener('click', e => {
+  if(e.target.tagName === 'TD' || e.target.tagName === 'TH'){
+    selectedCell = e.target;
+  }
+});
+
+function applyStyle(styleProp, value){
+  const group = document.getElementById('applyTo').value;
+  const cells = [];
+  if(group==='cell' && selectedCell) cells.push(selectedCell);
+  else if(group==='title') cells.push(document.querySelector('#sheetTitleText'));
+  else if(group==='header') cells.push(...document.querySelectorAll('#marksheet thead tr:nth-child(2) th'));
+  else if(group==='body') cells.push(...document.querySelectorAll('#marksheet tbody td'));
+  cells.forEach(cell=>{ if(cell) cell.style[styleProp]=value; });
+}
+
+document.getElementById('textColor').addEventListener('input', e=>{ applyStyle('color', e.target.value); });
+document.getElementById('textFont').addEventListener('change', e=>{ applyStyle('fontFamily', e.target.value); });
+
+function addRow(){
+  const tbody = marksheet.querySelector('tbody');
+  const newRow = tbody.insertRow();
+  for(let i=0;i<7;i++){
+    const cell = newRow.insertCell();
+    if(i>0 && i<5) cell.contentEditable = true;
+  }
+  attachListeners(newRow);
+  updateSerialNumbers();
+  updateTotalsForRow(newRow);
+}
+
+function applyConditionalFormatting(cell){
+  const val = cell.textContent.trim();
+  if(val.toUpperCase() === 'AB'){
+    cell.style.color = 'red';
+  } else {
+    const colorInput = document.getElementById('textColor');
+    cell.style.color = colorInput.value || '';
+  }
+}
+
+function attachListeners(row){
+  [3,4].forEach(i => { 
+    row.cells[i].addEventListener('input', () => {
+      applyConditionalFormatting(row.cells[i]);
+      updateTotalsForRow(row);
+    });
+  });
+  for(let i=0;i<row.cells.length;i++){
+    if(row.cells[i].contentEditable==="true"){
+      row.cells[i].addEventListener('input',()=> applyConditionalFormatting(row.cells[i]));
+    }
+  }
+}
+
+function updateSerialNumbers(){
+  const rows = marksheet.querySelectorAll('tbody tr');
+  rows.forEach((row,index)=>{ row.cells[0].textContent=index+1; });
+}
+
+function updateTotalsForRow(row){
+  const int1 = parseFloat(row.cells[3].textContent)||0;
+  const int2 = parseFloat(row.cells[4].textContent)||0;
+  row.cells[5].textContent = int1 + int2;
+  row.cells[6].textContent = Math.max(int1,int2);
+}
+
+function printTable(){ window.print(); }
+
+function exportPDF(){
+  const titleSpan = document.getElementById('sheetTitleText');
+  const cs = window.getComputedStyle(titleSpan);
+  titleSpan.style.color = cs.color;
+  titleSpan.style.fontFamily = cs.fontFamily;
+  titleSpan.style.fontSize = cs.fontSize;
+
+  document.querySelectorAll('#marksheet th, #marksheet td').forEach(cell=>{
+    const cs = window.getComputedStyle(cell);
+    cell.style.fontFamily = cs.fontFamily;
+    cell.style.fontSize = cs.fontSize;
+    cell.style.color = cs.color;
+    cell.style.backgroundColor = cs.backgroundColor;
+    cell.style.textAlign = cs.textAlign;
+    cell.style.borderTop = '1px solid #000';
+    cell.style.borderBottom = '1px solid #000';
+    cell.style.borderLeft = '1px solid #000';
+    cell.style.borderRight = '1px solid #000';
+    cell.style.borderCollapse='collapse';
+  });
+
+  html2pdf().from(marksheet).set({
+    margin:0.2,
+    filename:'InternalMarksSheet.pdf',
+    html2canvas:{
+      scale:2,
+      useCORS:true,
+      logging:false,
+      onclone: function(clonedDoc){
+        clonedDoc.querySelectorAll('#marksheet th, #marksheet td').forEach(cell=>{
+          cell.style.borderTop = '1px solid #000';
+          cell.style.borderBottom = '1px solid #000';
+          cell.style.borderLeft = '1px solid #000';
+          cell.style.borderRight = '1px solid #000';
+          cell.style.borderCollapse='collapse';
+        });
+      }
+    },
+    jsPDF:{unit:'in',format:'letter',orientation:'landscape'}
+  }).save();
+}
+
+function exportExcel(){
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.table_to_sheet(marksheet),'MarksSheet');
+  XLSX.writeFile(wb,'InternalMarksSheet.xlsx');
+}
+
+function showManual(){ document.getElementById('manualModal').style.display='block'; }
+function closeManual(){ document.getElementById('manualModal').style.display='none'; }
+
+document.getElementById('uploadExcel').addEventListener('change',function(e){
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=function(evt){
+    const data=new Uint8Array(evt.target.result);
+    const workbook=XLSX.read(data,{type:'array'});
+    const firstSheet=workbook.Sheets[workbook.SheetNames[0]];
+    const jsonData=XLSX.utils.sheet_to_json(firstSheet,{header:1});
+    const tbody = marksheet.querySelector('tbody');
+    tbody.innerHTML='';
+    jsonData.forEach((row,i)=>{
+      if(i===0) return;
+      const tr = tbody.insertRow();
+      for(let c=0;c<row.length;c++){
+        const td = tr.insertCell();
+        td.contentEditable = c>0 && c<5;
+        td.textContent = row[c]||'';
+      }
+      for(let j=row.length;j<7;j++){ const td=tr.insertCell(); td.contentEditable=j>0&&j<5; }
+      attachListeners(tr);
+      updateTotalsForRow(tr);
+    });
+    updateSerialNumbers();
+  };
+  reader.readAsArrayBuffer(file);
+});
+</script>
+</body>
+</html>

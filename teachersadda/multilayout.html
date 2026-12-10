@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Photo Album PDF Maker</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+body{
+  font-family:Arial;
+  background:#f2f2f2;
+  padding:20px;
+}
+
+/* ---------- PROGRAM TITLE ---------- */
+#programName{
+  text-align:center;
+  font-size:32px;
+  font-weight:800;
+  margin-bottom:10px;
+  background: linear-gradient(90deg,#ff6a00,#ee0979,#00c6ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Editable glow */
+.editable-title:empty::before{
+  content:"Click to Enter Program Name";
+  color:#aaa;
+}
+.editable-title{
+  cursor:text;
+}
+.editable-title:focus{
+  outline:none;
+  border-bottom:2px dashed #444;
+  box-shadow:0 0 8px rgba(0,150,255,0.6);
+}
+
+/* ---------- ALBUM MASTER TITLE ---------- */
+#albumTitle{
+  text-align:center;
+  font-size:20px;
+  font-weight:bold;
+  margin-bottom:15px;
+  cursor:text;
+}
+#albumTitle:focus{
+  outline:none;
+  border-bottom:2px dashed #666;
+}
+
+/* ---------- CONTROLS ---------- */
+.controls{
+  text-align:center;
+  background:#fff;
+  padding:15px;
+  border-radius:8px;
+  margin-bottom:20px;
+}
+
+/* ---------- PAGE LAYOUT ---------- */
+#pageContainer{
+  width:210mm;
+  margin:auto;
+}
+
+.page{
+  width:210mm;
+  height:297mm;
+  background:white;
+  padding:10mm;
+  margin-bottom:10mm;
+  box-sizing:border-box;
+  display:grid;
+  gap:10px;
+  position:relative;
+}
+
+.grid4{
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: auto auto repeat(2, 1fr);
+}
+
+.grid6{
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: auto auto repeat(3, 1fr);
+}
+
+/* ---------- PAGE HEADERS ---------- */
+.pageProgram{
+  grid-column:1/-1;
+  text-align:center;
+  font-size:18px;
+  font-weight:bold;
+}
+
+.pageTitle{
+  grid-column:1/-1;
+  text-align:center;
+  font-size:15px;
+  font-weight:600;
+  cursor:text;
+  color:#444;
+}
+.pageTitle:focus{
+  outline:none;
+  border-bottom:1px dashed #777;
+}
+
+.pageNo{
+  position:absolute;
+  bottom:5mm;
+  right:15mm;
+  font-size:12px;
+}
+
+/* ---------- PHOTO FRAME ---------- */
+.frame{
+  border:2px solid #333;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#fafafa;
+}
+
+.frame img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+/* ---------- BUTTONS ---------- */
+button{
+  padding:10px 18px;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+  background:#28a745;
+  color:white;
+  margin:5px;
+  font-size:14px;
+}
+
+select,input{
+  padding:8px;
+  font-size:14px;
+}
+
+/* ---------- USER MANUAL MODAL ---------- */
+#manualModal{
+  display:none;
+  position:fixed;
+  z-index:1000;
+  left:0;
+  top:0;
+  width:100%;
+  height:100%;
+  overflow:auto;
+  background:rgba(0,0,0,0.5);
+}
+
+#manualContent{
+  background:white;
+  margin:5% auto;
+  padding:20px;
+  width:85%;
+  max-width:650px;
+  border-radius:8px;
+  position:relative;
+}
+
+.closeBtn{
+  position:absolute;
+  top:10px;
+  right:15px;
+  font-size:18px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+@media print{
+  .controls{ display:none; }
+  body{ background:white; }
+}
+</style>
+</head>
+
+<body>
+
+<h1 id="programName" contenteditable="true" class="editable-title"
+title="ఇక్కడ క్లిక్ చేసి ప్రోగ్రామ్ పేరు మార్చండి">
+Click Here to Enter Program Name
+</h1>
+
+<h3 contenteditable="true" id="albumTitle">My Photos</h3>
+
+<div class="controls">
+  <input type="file" id="imageInput" multiple accept="image/*">
+
+  <select id="layoutSelect">
+    <option value="4">4 Photos Per Page</option>
+    <option value="6">6 Photos Per Page</option>
+  </select>
+
+  <button onclick="generatePages()">Create Multi Photo Layout</button>
+  <button onclick="exportPDF()">Export PDF</button>
+  <button onclick="showManual()">User Manual</button>
+</div>
+
+<div id="pageContainer"></div>
+
+<!-- ---------- USER MANUAL MODAL ---------- -->
+<div id="manualModal">
+  <div id="manualContent">
+    <span class="closeBtn" onclick="closeManual()">&times;</span>
+
+<h2 style="text-align:center">📘 User Manual (English)</h2>
+<ol>
+<li>Click on Program Name to edit.</li>
+<li>Upload images using Choose Files.</li>
+<li>Select 4 or 6 photos per page.</li>
+<li>Click Create Multi Photo Layout.</li>
+<li>Edit page titles if needed.</li>
+<li>Click Export PDF to download album.</li>
+</ol>
+
+<hr>
+
+<h2 style="text-align:center">📗 వినియోగదారు మార్గదర్శిని (తెలుగు)</h2>
+<ol>
+<li>ప్రోగ్రామ్ పేరు మార్చడానికి పై టైటిల్ పై క్లిక్ చేయండి.</li>
+<li>చిత్రాలను Choose Files ద్వారా అప్‌లోడ్ చేయండి.</li>
+<li>ఒక పేజీలో 4 లేదా 6 ఫోటోలు ఎంచుకోండి.</li>
+<li>Create Multi Photo Layout నొక్కండి.</li>
+<li>అవసరమైతే పేజీ టైటిల్ మార్చండి.</li>
+<li>Export PDF నొక్కి ఆల్బమ్ డౌన్‌లోడ్ చేయండి.</li>
+</ol>
+
+</div>
+</div>
+
+<script>
+// Auto sync album title
+document.getElementById("programName").addEventListener("input", function(){
+  document.getElementById("albumTitle").innerText = this.innerText;
+});
+
+// Convert Image to Base64
+function toBase64(file){
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = err => reject(err);
+    reader.readAsDataURL(file);
+  });
+}
+
+// Create Album Pages
+async function generatePages(){
+  const files = document.getElementById("imageInput").files;
+  const perPage = Number(document.getElementById("layoutSelect").value);
+  const container = document.getElementById("pageContainer");
+  const programName = document.getElementById("programName").innerText;
+
+  container.innerHTML = "";
+
+  if(files.length === 0){
+    alert("Please upload images first");
+    return;
+  }
+
+  let page;
+  let count = 0;
+  let pageNo = 1;
+
+  for(const file of files){
+    const base64 = await toBase64(file);
+
+    if(count % perPage === 0){
+      page = document.createElement("div");
+      page.className = "page " + (perPage === 4 ? "grid4" : "grid6");
+
+      const programHeader = document.createElement("div");
+      programHeader.className = "pageProgram";
+      programHeader.innerText = programName;
+      page.appendChild(programHeader);
+
+      const pageTitle = document.createElement("div");
+      pageTitle.className = "pageTitle";
+      pageTitle.contentEditable = true;
+      pageTitle.innerText = "Page Title (Optional)";
+      page.appendChild(pageTitle);
+
+      const pg = document.createElement("div");
+      pg.className = "pageNo";
+      pg.innerText = "Page " + pageNo++;
+      page.appendChild(pg);
+
+      container.appendChild(page);
+    }
+
+    const frame = document.createElement("div");
+    frame.className = "frame";
+
+    const img = document.createElement("img");
+    img.src = base64;
+
+    frame.appendChild(img);
+    page.appendChild(frame);
+
+    count++;
+  }
+}
+
+function exportPDF(){
+  const program = document.getElementById("programName");
+  const album = document.getElementById("albumTitle");
+
+  // Lock editing while exporting
+  program.contentEditable = "false";
+  album.contentEditable = "false";
+
+  const programText = program.innerText;
+
+  // ✅ Inject program name into every page header for PDF
+  document.querySelectorAll(".pageProgram").forEach(el=>{
+    el.innerText = programText;
+  });
+
+  const element = document.getElementById("pageContainer");
+
+  html2pdf().set({
+    margin:0,
+    filename:"Photo_Album.pdf",
+    html2canvas:{ scale:2, useCORS:true, scrollY:0 },
+    jsPDF:{ unit:"mm", format:"a4", orientation:"portrait" }
+  }).from(element).save().then(()=>{
+    program.contentEditable = "true";
+    album.contentEditable = "true";
+  });
+}
+
+
+// Manual popup
+function showManual(){
+  document.getElementById("manualModal").style.display = "block";
+}
+function closeManual(){
+  document.getElementById("manualModal").style.display = "none";
+}
+window.onclick = function(e){
+  const modal = document.getElementById("manualModal");
+  if(e.target === modal) modal.style.display = "none";
+};
+</script>
+
+</body>
+</html>

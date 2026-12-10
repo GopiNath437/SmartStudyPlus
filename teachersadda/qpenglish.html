@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Question Paper Generator</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+
+<style>
+body{
+  font-family:'Roboto',Arial;
+  padding:15px;
+  background:#f4f4f4;
+  margin:0;
+}
+h1{text-align:center;}
+input,textarea{
+  width:100%;
+  padding:10px;
+  margin:6px 0;
+  border-radius:5px;
+  border:1px solid #ccc;
+  font-size:16px;
+}
+button{
+  padding:10px 16px;
+  margin:5px;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+  font-size:15px;
+}
+.add-section{background:#007bff;color:white;}
+.add-question{background:#17a2b8;color:white;}
+.remove{background:#dc3545;color:white;}
+.preview,.generate{background:#28a745;color:white;}
+.manual{background:#6f42c1;color:white;}
+
+.section-box{
+  background:white;
+  padding:15px;
+  margin:15px 0;
+  border-radius:8px;
+}
+.question-box{
+  background:#f9f9f9;
+  padding:10px;
+  margin:10px 0;
+  border-radius:6px;
+}
+.aorb-container{display:flex;flex-direction:column;gap:6px;}
+.or-text{text-align:center;font-weight:bold;}
+
+#questionPaper{
+  background:white;
+  margin-top:20px;
+  padding:20px;
+  border-radius:8px;
+}
+
+.section-title{
+  text-align:center;
+  font-weight:bold;
+  font-size:18px;
+  margin:20px 0 10px;
+  position:relative;
+}
+.section-title .marks{
+  position:absolute;
+  right:0;
+  top:0;
+}
+.internal-title{
+  text-align:center;
+  font-style:italic;
+  margin-bottom:10px;
+}
+
+/* USER MANUAL */
+#manualOverlay{
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  background:rgba(0,0,0,0.6);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:1000;
+}
+#manualBox{
+  background:white;
+  width:90%;
+  max-width:600px;
+  padding:20px;
+  border-radius:8px;
+  max-height:90vh;
+  overflow:auto;
+}
+.closeBtn{
+  float:right;
+  background:red;
+  color:white;
+  border:none;
+  padding:5px 10px;
+  border-radius:5px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Question Paper Generator</h1>
+
+<label>Institution Name</label>
+<input id="institutionName">
+
+<label>Exam Name</label>
+<input id="examName">
+
+<label>Date</label>
+<input type="date" id="examDate">
+
+<button class="add-section" onclick="addSection()">Add Section</button>
+<button class="preview" onclick="previewPaper()">Preview</button>
+<button class="generate" onclick="generatePDF()">Export PDF</button>
+<button class="manual" onclick="openManual()">User Manual</button>
+
+<div id="sectionsContainer"></div>
+<div id="questionPaper"></div>
+
+<!-- USER MANUAL -->
+<div id="manualOverlay">
+  <div id="manualBox">
+    <button class="closeBtn" onclick="closeManual()">X</button>
+    <h3>User Manual</h3>
+
+<p>1️⃣ First, enter the <b>Institution Name</b>, <b>Exam Name</b>, and <b>Date</b>.</p>
+
+<p>2️⃣ Click the <b>Add Section</b> button to add a new Section.</p>
+
+<p>3️⃣ For each Section:
+<br> • Enter the <b>Section Title</b> (e.g., Section A)
+<br> • Optionally, enter an <b>Internal Title</b>
+<br> • Enter the <b>Section Marks</b>.
+</p>
+
+<p>4️⃣ Then, add questions:
+<br> • <b>Add Descriptive</b> – for regular questions  
+<br> • <b>Add MCQ</b> – for Multiple Choice Questions  
+<br> • <b>Add A or B</b> – for A or B type questions  
+</p>
+
+<p>5️⃣ To remove a wrongly added question or Section, use the <b>Delete / Remove</b> button.</p>
+
+<p>6️⃣ After adding all questions, click the <b>Preview</b> button to view the question paper.</p>
+
+<p>7️⃣ If everything is correct, click the <b>Export PDF</b> button to download the Question Paper as a PDF.</p>
+
+<p>8️⃣ You can click the <b>User Manual</b> button anytime to view this manual.</p>
+
+<p style="text-align:center;font-weight:bold;margin-top:10px;">
+Thank you 🙏 <br>
+for using this software to create your Question Paper!
+</p>
+
+  
+<h3>వినియోగదారుల మార్గదర్శిని (User Manual)</h3>
+
+<p>1️⃣ ముందుగా <b>Institution Name</b>, <b>Exam Name</b> మరియు <b>Date</b> నమోదు చేయండి.</p>
+
+<p>2️⃣ <b>Add Section</b> బటన్‌పై క్లిక్ చేసి కొత్త Section‌ను జోడించండి.</p>
+
+<p>3️⃣ ప్రతి Section‌లో:
+<br> • <b>Section Title</b> (ఉదా: Section A)
+<br> • అవసరమైతే <b>Internal Title</b>
+<br> • <b>Section Marks</b> నమోదు చేయండి.
+</p>
+
+<p>4️⃣ తర్వాత ప్రశ్నలు జోడించండి:
+<br> • <b>Add Descriptive</b> – సాధారణ ప్రశ్నలకు  
+<br> • <b>Add MCQ</b> – Multiple Choice ప్రశ్నలకు  
+<br> • <b>Add A or B</b> – A లేదా B ఎంపిక ప్రశ్నలకు  
+</p>
+
+<p>5️⃣ తప్పుగా జోడించిన ప్రశ్న లేదా Section‌ను <b>Delete / Remove</b> బటన్‌తో తొలగించవచ్చు.</p>
+
+<p>6️⃣ అన్ని ప్రశ్నలు పూర్తయ్యాక <b>Preview</b> బటన్‌ను నొక్కి ప్రశ్నాపత్రాన్ని ముందుగా చూడండి.</p>
+
+<p>7️⃣ సరిగ్గా ఉంటే <b>Export PDF</b> బటన్‌ను నొక్కి Question Paper PDF‌ను డౌన్‌లోడ్ చేయండి.</p>
+
+<p>8️⃣ User Manual చూడడానికి ఎప్పుడైనా <b>User Manual</b> బటన్‌ను నొక్కవచ్చు.</p>
+
+<p style="text-align:center;font-weight:bold;margin-top:10px;">
+ధన్యవాదాలు 🙏 <br>
+మీ Question Paper తయారీకి ఈ సాఫ్ట్‌వేర్ ఉపయోగించినందుకు!
+</p></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+let sectionCount=0;
+
+function addSection(){
+  sectionCount++;
+  const div=document.createElement("div");
+  div.className="section-box";
+  div.innerHTML=`
+    <label>Section Title</label>
+    <input class="sectionTitle">
+
+    <label>Internal Title</label>
+    <input class="internalTitle">
+
+    <label>Section Marks</label>
+    <input class="sectionMarks">
+
+    <div class="questionsContainer"></div>
+
+    <button class="add-question" onclick="addQuestion(this,'desc')">Add Descriptive</button>
+    <button class="add-question" onclick="addQuestion(this,'mcq')">Add MCQ</button>
+    <button class="add-question" onclick="addQuestion(this,'aorb')">Add A or B</button>
+    <button class="remove" onclick="this.parentElement.remove()">Remove Section</button>
+  `;
+  sectionsContainer.appendChild(div);
+}
+
+function addQuestion(btn,type){
+  const box=btn.parentElement.querySelector(".questionsContainer");
+  const q=document.createElement("div");
+  q.className="question-box";
+
+  if(type==="desc"){
+    q.innerHTML=`<textarea placeholder="Question"></textarea>
+    <button onclick="this.parentElement.remove()">Delete</button>`;
+  }
+
+  if(type==="mcq"){
+    q.innerHTML=`<textarea placeholder="Question"></textarea>
+    <input placeholder="A">
+    <input placeholder="B">
+    <input placeholder="C">
+    <input placeholder="D">
+    <button onclick="this.parentElement.remove()">Delete</button>`;
+  }
+
+  if(type==="aorb"){
+    q.innerHTML=`<div class="aorb-container">
+      <textarea placeholder="Question A"></textarea>
+      <div class="or-text">OR</div>
+      <textarea placeholder="Question B"></textarea>
+    </div>
+    <button onclick="this.parentElement.remove()">Delete</button>`;
+  }
+
+  box.appendChild(q);
+}
+
+function addQMark(text){
+  text = text.trim();
+  if(text === "") return "";
+  return text.endsWith("?") ? text : text + "?";
+}
+
+function generatePaperHTML(){
+  let html=`
+  <div style="text-align:center">
+    <h2>${institutionName.value}</h2>
+    <h3>${examName.value}</h3>
+    ${examDate.value ? `<p>${examDate.value}</p>`:""}
+  </div>`;
+
+  document.querySelectorAll(".section-box").forEach(sec=>{
+    const title=sec.querySelector(".sectionTitle").value;
+    const internal=sec.querySelector(".internalTitle").value;
+    const marks=sec.querySelector(".sectionMarks").value;
+
+    html+=`
+    <div class="section-title">
+      ${title}
+      ${marks?`<span class="marks">${marks}</span>`:""}
+    </div>`;
+
+    if(internal){
+      html+=`<div class="internal-title">${internal}</div>`;
+    }
+
+    html+="<ol>";
+
+    sec.querySelectorAll(".question-box").forEach(q=>{
+      const aorb=q.querySelector(".aorb-container");
+      const tas=q.querySelectorAll("textarea");
+      const ins=q.querySelectorAll("input");
+
+      /* ✅ A OR B ONE QUESTION WITH ? */
+      if(aorb){
+        html+=`
+          <li>
+            A) ${addQMark(tas[0].value)}<br><br>
+            <b>OR</b><br><br>
+            B) ${addQMark(tas[1].value)}
+          </li>`;
+      }
+
+      /* ✅ MCQ WITH ? */
+      else if(ins.length>0){
+        html+=`<li>${addQMark(tas[0].value)}
+        <div style="margin-left:20px">`;
+        const lbl=["A","B","C","D"];
+        ins.forEach((o,i)=>{
+          if(o.value.trim()){
+            html+=`<div>${lbl[i]}. ${o.value}</div>`;
+          }
+        });
+        html+=`</div></li>`;
+      }
+
+      /* ✅ Descriptive WITH ? */
+      else{
+        html+=`<li>${addQMark(tas[0].value)}</li>`;
+      }
+    });
+
+    html+="</ol>";
+  });
+
+  return html;
+}
+
+function previewPaper(){
+  questionPaper.innerHTML=generatePaperHTML();
+}
+
+function generatePDF(){
+  previewPaper();
+  html2pdf().set({
+    margin:10,
+    filename:"QuestionPaper.pdf",
+    html2canvas:{scale:2,scrollY:0},
+    jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}
+  }).from(questionPaper).save();
+}
+
+function openManual(){
+  manualOverlay.style.display="flex";
+}
+function closeManual(){
+  manualOverlay.style.display="none";
+}
+</script>
+
+</body>
+</html>

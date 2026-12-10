@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title> Hall Ticket Generator </title>
+
+  <style>
+    body{font-family:system-ui,Segoe UI,Arial;max-width:1100px;margin:18px auto;padding:18px}
+    h1{font-size:20px;margin-bottom:8px}
+    .controls{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;align-items:flex-end}
+    .controls label{display:flex;flex-direction:column;font-size:13px}
+    input[type=file], input[type=text]{margin-top:6px;padding:6px}
+    button{padding:10px 14px;border-radius:8px;border:0;background:#0b63d6;color:white;cursor:pointer}
+    button:disabled{opacity:.6;cursor:not-allowed}
+    .note{font-size:13px;color:#444;margin-top:8px}
+
+    /* Template */
+    #ticketTemplate{
+      width:780px;
+      padding:20px;
+      border:2px solid #000;
+      background:white;
+      box-sizing:border-box;
+      color:#111;
+      position:relative;
+      font-family:Arial, Helvetica, sans-serif;
+    }
+    /* Right photo column */
+    .photo-box{width:130px;height:160px;border:1px solid #000;overflow:hidden;background:#fff;margin-left:auto}
+    .photo-box img{width:100%;height:100%;object-fit:cover;display:block}
+    .stu-sign{width:130px;height:45px;border:1px solid #000;overflow:hidden;margin-top:8px}
+    .stu-sign img{width:100%;height:100%;object-fit:contain;display:block}
+
+    .left-details{font-size:16px;line-height:28px}
+    .subjects-table{width:100%;border-collapse:collapse;margin-top:14px}
+    .subjects-table th, .subjects-table td{border:1px solid #bbb;padding:8px;text-align:left;font-size:15px}
+    .sign-row{display:flex;justify-content:space-between;margin-top:26px;align-items:flex-end}
+    .sign-box{width:160px;height:50px;overflow:hidden}
+    .sign-box img{width:100%;height:100%;object-fit:contain;display:block}
+    .sr-only{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+
+    /* Modal styles */
+    #manualModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:1000;justify-content:center;align-items:center;}
+    #manualModal .modal-content{background:white;padding:20px;border-radius:10px;width:90%;max-width:600px;max-height:80%;overflow-y:auto;position:relative;font-family:Arial}
+    #manualModal .close-btn{position:absolute;top:10px;right:10px;background:#dc3545;color:white;border:none;padding:5px 10px;border-radius:5px;cursor:pointer;}
+  </style>
+</head>
+<body>
+  <h1>Hall Ticket Generator </h1>
+
+  <!-- User Manual Button -->
+  <button id="manualBtn" style="background:#28a745;margin-bottom:14px;">View User Manual</button>
+
+  <div class="controls">
+    <div style="display:flex;flex-direction:column">
+      <label>Institution Name (appears on ticket)
+        <input type="text" id="instNameInput" placeholder="Enter Institution Name">
+      </label>
+    </div>
+
+    <label>Upload Excel (.xlsx)
+      <input id="excelInput" type="file" accept=".xlsx,.xls" />
+    </label>
+
+    <label>Upload Photos (multiple)
+      <input id="photosInput" type="file" accept="image/*" multiple />
+    </label>
+
+    <label>Upload Student Signatures (multiple)
+      <input id="stuSignsInput" type="file" accept="image/*" multiple />
+    </label>
+
+    <label>Principal Signature (single)
+      <input id="principalSigInput" type="file" accept="image/*" />
+    </label>
+
+    <label>Controller Signature (single)
+      <input id="controllerSigInput" type="file" accept="image/*" />
+    </label>
+
+    <label style="align-items:center;display:flex;gap:8px">
+      <input id="zipCheckbox" type="checkbox" />
+      <span>Download as ZIP</span>
+    </label>
+
+    <div style="display:flex;align-items:flex-end">
+      <button id="generateBtn" disabled>Generate Hall Tickets</button>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>Excel columns required (exact names recommended):</strong><br>
+    <code>RollNumber, StudentName, FatherName, Gender, Course, Subjects, PhotoFileName, StudentSignFileName, Institution (optional), ExamName, ExamDate, ExamCenter</code><br>
+    <small>Subjects should be comma separated (e.g. Math,Physics,Chemistry). Photo & signature filenames must match uploaded files (or omit extension — common extensions tried).</small>
+<br><strong>The uploaded photo filenames must match the PhotoFileName column in your Excel file (case-insensitive). </strong>
+<br><strong>The uploaded signature filenames must match the StudentSignFileName column in your Excel file (case-insensitive).</strong><br>
+
+  </div>
+
+  <div id="status" style="margin-top:12px;color:green"></div>
+
+  <!-- Hidden template used for capture -->
+  <div id="ticketTemplate" class="sr-only" style="width:780px;">
+    <!-- Header -->
+    <div style="text-align:center">
+      <div id="t_inst" style="font-size:22px;font-weight:700">INSTITUTION NAME</div>
+      <div style="font-size:18px;margin-top:6px">HALL TICKET</div>
+      <div id="t_examline" style="margin-top:6px;color:#333;font-size:14px">
+        <span id="t_exam">Exam Name</span> • <span id="t_date">Exam Date</span> • <span id="t_center_top">Exam Center</span>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:14px">
+      <!-- LEFT details -->
+      <div style="flex:1;padding-right:16px">
+        <div class="left-details">
+          <div><b>Name:</b> <span id="t_name">______________________</span></div>
+          <div><b>Father Name:</b> <span id="t_father">______________________</span></div>
+          <div><b>Roll No:</b> <span id="t_roll">______________________</span></div>
+          <div><b>Course:</b> <span id="t_course">______________________</span></div>
+          <div><b>Gender:</b> <span id="t_gender">______________________</span></div>
+          <div><b>Center:</b> <span id="t_center">______________________</span></div>
+        </div>
+      </div>
+
+      <!-- RIGHT photo & student sign -->
+      <div style="width:160px;text-align:center">
+        <div class="photo-box"><img id="t_photo" src="" alt="photo"></div>
+        <div class="stu-sign"><img id="t_stusign" src="" alt="student sign"></div>
+        <div style="font-size:12px;margin-top:6px">Student Signature</div>
+      </div>
+    </div>
+
+    <!-- Subjects -->
+    <div style="margin-top:18px">
+      <div style="font-weight:600;margin-bottom:8px">Subjects</div>
+      <table class="subjects-table">
+        <thead>
+          <tr style="background:#f2f2f2"><th style="width:60px">S.No</th><th>Subject Name</th></tr>
+        </thead>
+        <tbody id="t_subjects">
+          <tr><td>1</td><td>______________________________</td></tr>
+          <tr><td>2</td><td>______________________________</td></tr>
+          <tr><td>3</td><td>______________________________</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Principal & Controller signatures -->
+    <div class="sign-row">
+      <div style="text-align:center">
+        <div class="sign-box"><img id="t_principal_sign" src="" alt="principal sign"></div>
+        <div style="font-size:13px;margin-top:6px">Principal</div>
+      </div>
+
+      <div style="text-align:center">
+        <div class="sign-box"><img id="t_controller_sign" src="" alt="controller sign"></div>
+        <div style="font-size:13px;margin-top:6px">Controller of Examinations</div>
+      </div>
+    </div>
+  </div>
+
+ <!-- User Manual Modal -->
+<div id="manualModal">
+  <div class="modal-content">
+    <button class="close-btn" id="closeManual">Close</button>
+    <h2>User Manual</h2>
+    <p>Follow these steps to generate hall tickets:</p>
+    <ol>
+      <li><strong>Enter Institution Name:</strong> Appears on all hall tickets.</li>
+      <li><strong>Upload Excel File:</strong> Must have columns <code>RollNumber, StudentName, FatherName, Gender, Course, Subjects, PhotoFileName, StudentSignFileName, ExamName, ExamDate, ExamCenter</code>. Subjects should be comma-separated.</li>
+      <li><strong>Upload Photos (multiple):</strong> The uploaded photo filenames must match the <code>PhotoFileName</code> column in your Excel file (case-insensitive).</li>
+      <li><strong>Upload Student Signatures (multiple):</strong> The uploaded signature filenames must match the <code>StudentSignFileName</code> column in your Excel file (case-insensitive).</li>
+      <li><strong>Upload Principal & Controller Signatures:</strong> Single image each.</li>
+      <li><strong>Download Options:</strong> Check "Download as ZIP" to download all PDFs together.</li>
+      <li><strong>Click Generate Hall Tickets:</strong> Wait until status shows completion.</li>
+    </ol>
+    <p><strong>Example Excel Table:</strong></p>
+    <table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse;width:100%;text-align:left;">
+      <thead style="background:#f2f2f2;">
+        <tr>
+          <th>RollNumber</th>
+          <th>StudentName</th>
+          <th>FatherName</th>
+          <th>Gender</th>
+          <th>Course</th>
+          <th>Subjects</th>
+          <th>PhotoFileName</th>
+          <th>StudentSignFileName</th>
+          <th>ExamName</th>
+          <th>ExamDate</th>
+          <th>ExamCenter</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>21CSE001</td>
+          <td>Ravi Kumar</td>
+          <td>Suresh Kumar</td>
+          <td>Male</td>
+          <td>B.Tech CSE</td>
+          <td>Maths, Physics, C Programming</td>
+          <td>21CSE001.jpg</td>
+          <td>21CSE001_sign.png</td>
+          <td>Group III Servies</td>
+          <td>2025-03-25</td>
+          <td>Hyderabad Center</td>
+        </tr>
+        <tr>
+          <td>21CSE002</td>
+          <td>Sita Devi</td>
+          <td>Ramesh Rao</td>
+          <td>Female</td>
+          <td>B.Tech CSE</td>
+          <td>Maths, Physics, Data Structures</td>
+          <td>21CSE002.jpg</td>
+          <td>21CSE002_sign.png</td>
+          <td>Group III Servies</td>
+          <td>2025-03-25</td>
+          <td>Hyderabad Center</td>
+        </tr>
+      </tbody>
+    </table>
+    <p><strong>Tips:</strong></p>
+    <ul>
+      <li>Photo & signature filenames are case-insensitive.</li>
+      <li>If missing, a placeholder is used.</li>
+      <li>Excel first sheet is used.</li>
+    </ul>
+<h2>వాడుకరి మార్గదర్శిని (User Manual)</h2>
+    <p>హాల్ టిక్కెట్లు రూపొందించడానికి ఈ దశలను అనుసరించండి:</p>
+    <ol>
+      <li><strong>సంస్థ పేరు ఇవ్వండి:</strong> హాల్ టిక్కెట్లలో కనిపిస్తుంది.</li>
+      <li><strong>ఎక్సెల్ ఫైల్ అప్‌లోడ్ చేయండి:</strong> ఈ కాలమ్స్ ఉండాలి: <code>RollNumber, StudentName, FatherName, Gender, Course, Subjects, PhotoFileName, StudentSignFileName, ExamName, ExamDate, ExamCenter</code>. Subjects కామాతో వేరు చేయండి.</li>
+      <li><strong>ఫోటోలు అప్‌లోడ్ చేయండి (Multiple):</strong> ఫోటోలు Excel లోని <code>PhotoFileName</code> కాలమ్ లో ఉన్న ఫైల్స్ నేమ్ తో సరిపోవాలి (Case-insensitive).</li>
+      <li><strong>విద్యార్థి సంతకాలు అప్‌లోడ్ చేయండి (Multiple):</strong> Excel లోని <code>StudentSignFileName</code> కాలమ్ లో ఉన్న ఫైల్స్ నేమ్ తో సరిపోవాలి.</li>
+      <li><strong>ప్రిన్సిపల్ & కంట్రోలర్ సంతకాలు అప్‌లోడ్ చేయండి:</strong> ఒక్కో ఇమేజ్ ఒక్కసారి.</li>
+      <li><strong>డౌన్‌లోడ్ ఆప్షన్స్:</strong> “Download as ZIP” ను ఎంపిక చేస్తే అన్ని PDFs ఒక్కసారిగా డౌన్‌లోడ్ అవుతాయి.</li>
+      <li><strong>Generate Hall Tickets బటన్ క్లిక్ చేయండి:</strong> స్టేటస్ “Done” అని చూపే వరకు వేచి ఉండండి.</li>
+    </ol>
+
+    <p><strong>ఎక్సెల్ ఉదాహరణ:</strong></p>
+    <table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse;width:100%;text-align:left;">
+      <thead style="background:#f2f2f2;">
+        <tr>
+          <th>RollNumber</th>
+          <th>StudentName</th>
+          <th>FatherName</th>
+          <th>Gender</th>
+          <th>Course</th>
+          <th>Subjects</th>
+          <th>PhotoFileName</th>
+          <th>StudentSignFileName</th>
+          <th>ExamName</th>
+          <th>ExamDate</th>
+          <th>ExamCenter</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>21CSE001</td>
+          <td>Ravi Kumar</td>
+          <td>Suresh Kumar</td>
+          <td>Male</td>
+          <td>B.Tech CSE</td>
+          <td>Maths, Physics, C Programming</td>
+          <td>21CSE001.jpg</td>
+          <td>21CSE001_sign.png</td>
+          <td>CONSTABLE</td>
+          <td>2025-03-25</td>
+          <td>Hyderabad Center</td>
+        </tr>
+        <tr>
+          <td>21CSE002</td>
+          <td>Sita Devi</td>
+          <td>Ramesh Rao</td>
+          <td>Female</td>
+          <td>B.Tech CSE</td>
+          <td>Maths, Physics, Data Structures</td>
+          <td>21CSE002.jpg</td>
+          <td>21CSE002_sign.png</td>
+          <td>CONSTABLE</td>
+          <td>2025-03-25</td>
+          <td>Hyderabad Center</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p><strong>గమనికలు:</strong></p>
+    <ul>
+      <li>ఫోటోలు మరియు సంతకాలు case-insensitive గా సరిపోవాలి.</li>
+      <li>ఏదైనా లేవు అయితే placeholder చూపించబడుతుంది.</li>
+      <li>ఎక్సెల్ మొదటి షీట్ మాత్రమే ఉపయోగించబడుతుంది.</li>
+    </ul>
+  </div>
+</div>
+
+
+  <!-- dependencies -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.0/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+
+  <script>
+    // Modal functionality
+    const manualBtn = document.getElementById('manualBtn');
+    const manualModal = document.getElementById('manualModal');
+    const closeManual = document.getElementById('closeManual');
+
+    manualBtn.addEventListener('click', ()=>manualModal.style.display='flex');
+    closeManual.addEventListener('click', ()=>manualModal.style.display='none');
+    manualModal.addEventListener('click', (e)=>{ if(e.target===manualModal) manualModal.style.display='none'; });
+
+    // Elements
+    const excelInput = document.getElementById('excelInput');
+    const photosInput = document.getElementById('photosInput');
+    const stuSignsInput = document.getElementById('stuSignsInput');
+    const principalSigInput = document.getElementById('principalSigInput');
+    const controllerSigInput = document.getElementById('controllerSigInput');
+    const generateBtn = document.getElementById('generateBtn');
+    const instNameInput = document.getElementById('instNameInput');
+    const zipCheckbox = document.getElementById('zipCheckbox');
+    const statusEl = document.getElementById('status');
+
+    let excelFile = null;
+    let photoFiles = [];
+    let stuSignFiles = [];
+    let principalSignFile = null;
+    let controllerSignFile = null;
+
+    excelInput.addEventListener('change', e => { excelFile = e.target.files[0]; checkReady(); });
+    photosInput.addEventListener('change', e => { photoFiles = [...e.target.files]; checkReady(); });
+    stuSignsInput.addEventListener('change', e => { stuSignFiles = [...e.target.files]; checkReady(); });
+    principalSigInput.addEventListener('change', e => { principalSignFile = e.target.files[0]; checkReady(); });
+    controllerSigInput.addEventListener('change', e => { controllerSignFile = e.target.files[0]; checkReady(); });
+
+    function checkReady(){
+      generateBtn.disabled = !(excelFile && photoFiles.length>0 && stuSignFiles.length>0 && principalSignFile && controllerSignFile);
+    }
+
+    // helpers
+    function fileToDataURL(file){
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.onerror = rej;
+        r.readAsDataURL(file);
+      });
+    }
+
+    function buildMap(list){
+      const m = new Map();
+      for(const f of list) m.set(f.name.toLowerCase(), f);
+      return m;
+    }
+
+    function findFile(map, name){
+      if(!name) return null;
+      name = name.toString().toLowerCase().trim();
+      if(map.has(name)) return map.get(name);
+      if(!name.includes('.')){
+        const exts = ['.jpg','.jpeg','.png','.webp'];
+        for(const e of exts) if(map.has(name + e)) return map.get(name + e);
+      }
+      return null;
+    }
+
+    async function readExcel(file){
+      return new Promise((res, rej) => {
+        const fr = new FileReader();
+        fr.onload = e => {
+          try {
+            const wb = XLSX.read(e.target.result, {type:'array'});
+            const sheet = wb.Sheets[wb.SheetNames[0]];
+            const data = XLSX.utils.sheet_to_json(sheet, {defval:''});
+            res(data);
+          } catch(err){ rej(err); }
+        };
+        fr.onerror = rej;
+        fr.readAsArrayBuffer(file);
+      });
+    }
+
+    generateBtn.addEventListener('click', async () => {
+      try{
+        statusEl.textContent = 'Reading Excel...';
+        const rows = await readExcel(excelFile);
+        if(!rows || rows.length===0){ statusEl.textContent = 'No rows found in Excel'; return; }
+
+        // build maps
+        const photoMap = buildMap(photoFiles);
+        const stuSignMap = buildMap(stuSignFiles);
+
+        // principal/controller dataurls
+        const principalData = principalSignFile ? await fileToDataURL(principalSignFile) : '';
+        const controllerData = controllerSignFile ? await fileToDataURL(controllerSignFile) : '';
+
+        // jszip
+        const zip = new JSZip();
+        const { jsPDF } = window.jspdf;
+
+        for(let i=0;i<rows.length;i++){
+          const r = rows[i];
+          statusEl.textContent = `Preparing ${i+1} / ${rows.length} — ${r.StudentName || r.Student || ''}`;
+
+          // fill template texts
+          document.getElementById('t_inst').textContent = instNameInput.value.trim() || (r.Institution || r.institution || 'INSTITUTION NAME');
+          document.getElementById('t_exam').textContent = r.ExamName || r.Exam || '';
+          document.getElementById('t_date').textContent = r.ExamDate || r.Date || '';
+          document.getElementById('t_center_top').textContent = r.ExamCenter || r.ExamCenter || '';
+
+          document.getElementById('t_name').textContent = r.StudentName || r.Student || r.Name || '';
+          document.getElementById('t_father').textContent = r.FatherName || r.Father || '';
+          document.getElementById('t_roll').textContent = r.RollNumber || r.Roll || '';
+          document.getElementById('t_course').textContent = r.Course || '';
+          document.getElementById('t_gender').textContent = r.Gender || '';
+          document.getElementById('t_center').textContent = r.ExamCenter || r.ExamCenter || '';
+
+          // subjects populate
+          const subjEl = document.getElementById('t_subjects');
+          subjEl.innerHTML = '';
+          const subjRaw = r.Subjects || r['Subjects (comma separated)'] || '';
+          const subs = String(subjRaw).split(',').map(s=>s.trim()).filter(Boolean);
+          if(subs.length===0){
+            // keep 3 blank lines
+            for(let k=1;k<=3;k++){
+              const tr = document.createElement('tr');
+              tr.innerHTML = `<td>${k}</td><td>______________________________</td>`;
+              subjEl.appendChild(tr);
+            }
+          } else {
+            for(let sIdx=0;sIdx<subs.length;sIdx++){
+              const tr = document.createElement('tr');
+              tr.innerHTML = `<td>${sIdx+1}</td><td>${subs[sIdx]}</td>`;
+              subjEl.appendChild(tr);
+            }
+          }
+
+          // load photo into img element (wait for load)
+          const photoName = r.PhotoFileName || r.Photo || r.photo || '';
+          const photoFile = findFile(photoMap, photoName);
+          const photoEl = document.getElementById('t_photo');
+          photoEl.src = ''; // clear
+          if(photoFile){
+            const data = await fileToDataURL(photoFile);
+            await new Promise((res)=>{ photoEl.onload = res; photoEl.onerror = res; photoEl.src = data; });
+          } else {
+            // placeholder
+            photoEl.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='300' height='400'><rect width='100%' height='100%' fill='#efefef'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='#666'>No Photo</text></svg>`);
+            await new Promise(r=>setTimeout(r,60));
+          }
+
+          // student signature under photo
+          const stuSignName = r.StudentSignFileName || r.StudentSign || r.SignatureFileName || r.Sign || '';
+          const stuSignFile = findFile(stuSignMap, stuSignName);
+          const stuSignEl = document.getElementById('t_stusign');
+          stuSignEl.src = '';
+          if(stuSignFile){
+            const data = await fileToDataURL(stuSignFile);
+            await new Promise((res)=>{ stuSignEl.onload = res; stuSignEl.onerror = res; stuSignEl.src = data; });
+          } else {
+            stuSignEl.src = ''; // empty box
+            await new Promise(r=>setTimeout(r,40));
+          }
+
+          // principal & controller images into template
+          const principalEl = document.getElementById('t_principal_sign');
+          const controllerEl = document.getElementById('t_controller_sign');
+          principalEl.src = principalData || '';
+          controllerEl.src = controllerData || '';
+          // wait small moment for prin/controller images to load
+          await new Promise(r=>setTimeout(r,80));
+
+          // show template (remove sr-only), wait, capture with html2canvas
+          const template = document.getElementById('ticketTemplate');
+          template.classList.remove('sr-only');
+          // force small reflow wait (images have loaded above)
+          await new Promise(r=>setTimeout(r,120));
+
+          const canvas = await html2canvas(template, {
+            useCORS: true,
+            allowTaint: true,
+            backgroundColor: '#ffffff',
+            scale: 2
+          });
+
+          // hide template again
+          template.classList.add('sr-only');
+
+          // make pdf page from canvas
+          const imgData = canvas.toDataURL('image/png');
+          const pdf = new jsPDF({unit:'mm', format:'a4'});
+          const pageWidth = pdf.internal.pageSize.getWidth();
+          const margin = 10;
+          const maxWidth = pageWidth - margin*2;
+
+          // convert image px to mm (approx with 96dpi)
+          const img = new Image();
+          img.src = imgData;
+          await new Promise(r=>{ img.onload = r; });
+          const pxW = img.width, pxH = img.height;
+          const mmW = pxW * 25.4 / 96;
+          const mmH = pxH * 25.4 / 96;
+          const ratio = Math.min(maxWidth / mmW, 1);
+          const drawW = mmW * ratio;
+          const drawH = mmH * ratio;
+
+          pdf.addImage(imgData, 'PNG', margin, margin, drawW, drawH);
+
+          // filename safe
+          const safe = ((r.RollNumber || r.Roll || r.StudentName || r.Student || ('ticket_'+(i+1))).toString()).replace(/[^a-z0-9]/gi,'_').slice(0,120);
+          const blob = pdf.output('blob');
+          if(zipCheckbox.checked){
+            zip.file(safe + '.pdf', blob);
+          } else {
+            // add to zip as well so download is consistent (single zip)
+            zip.file(safe + '.pdf', blob);
+          }
+
+          // small delay so UI responsive
+          await new Promise(r=>setTimeout(r,40));
+        } // end rows loop
+
+        statusEl.textContent = 'Generating ZIP...';
+        const content = await zip.generateAsync({type:'blob'});
+        saveAs(content, 'hall_tickets.zip');
+        statusEl.textContent = 'Done — downloaded hall_tickets.zip';
+
+      } catch(err){
+        console.error(err);
+        statusEl.textContent = 'Error: ' + (err.message || err);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Diary</title>
+<style>
+body { font-family: Arial, sans-serif; background: #f3f4f6; padding: 20px; }
+.container { max-width: 1000px; margin: 0 auto; padding:10px; box-sizing:border-box; }
+table { width: calc(100% - 2px); border-collapse: collapse; margin-top: 20px; }
+th, td { border: 1px solid #000; padding: 8px; text-align: center; word-wrap: break-word; cursor: text; box-sizing:border-box; }
+th { background-color: #dbeafe; }
+td { background-color: #f0f9ff; }
+button { padding: 8px 12px; margin: 5px; cursor: pointer; }
+input[type=color], select { margin: 5px; }
+
+/* Print only table */
+@media print {
+  body * { visibility: hidden; }
+  #diaryTable, #diaryTable * { visibility: visible; }
+  #diaryTable { position: absolute; top: 0; left: 0; width: 100%; border-collapse: collapse; }
+  #diaryTable th, #diaryTable td {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    border:1px solid #000;
+    box-sizing: border-box;
+  }
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+<div class="container" id="diaryContainer">
+<h2 style="text-align:center; color:#D946EF;">School Diary</h2>
+
+<!-- Controls -->
+<div>
+  <label>Text Color: <input type="color" id="textColor" value="#000000"></label>
+  <label>Font Style: 
+    <select id="textFont">
+      <option value="Arial, sans-serif">Arial</option>
+      <option value="'Segoe UI', sans-serif">Segoe UI</option>
+      <option value="Georgia, serif">Georgia</option>
+      <option value="'Courier New', monospace">Courier New</option>
+      <option value="'Comic Sans MS', cursive">Comic Sans MS</option>
+    </select>
+  </label>
+  <label>Apply To:
+    <select id="applyTo">
+      <option value="cell">Selected Cell</option>
+      <option value="header">Header Row</option>
+      <option value="body">Body</option>
+      <option value="top">Top Rows</option>
+    </select>
+  </label>
+</div>
+
+<!-- Buttons -->
+<div>
+  <button onclick="addRow()">Add Row</button>
+  <button onclick="printDiary()">Print Table</button>
+  <button onclick="exportPDF()">Save as PDF</button>
+  <button onclick="showManual()">User Manual</button>
+</div>
+
+<!-- Table -->
+<table id="diaryTable">
+  <thead>
+    <tr>
+      <th colspan="3" contenteditable="true" id="schoolName">School/Institute Name</th>
+    </tr>
+    <tr>
+      <th contenteditable="true" id="className">Class</th>
+      <th colspan="2" contenteditable="true" id="diaryDate">Date</th>
+    </tr>
+    <tr>
+      <th>S.No</th>
+      <th contenteditable="true">Subject</th>
+      <th contenteditable="true">Homework</th>
+    </tr>
+  </thead>
+  <tbody>
+    <!-- Dynamic rows -->
+  </tbody>
+</table>
+</div>
+
+<!-- User Manual Modal -->
+<div id="manualModal" style="display:none;position:fixed;top:50%;left:50%;
+transform:translate(-50%,-50%);background:#fff;padding:20px;border:2px solid #000;
+max-width:600px;z-index:1000;box-shadow:0 4px 10px rgba(0,0,0,0.3);overflow:auto;max-height:80%;">
+<h3>User Manual</h3>
+<p style="color:blue; font-family:'Georgia', serif; line-height:1.5;">
+ENGLISH:<br>
+1. Click on any cell to edit directly.<br>
+2. Table Structure: First row – School Name, Second row – Class & Date, Third row – S.No, Subject, Homework. Click any cell to modify the content directly.<br>
+3. Add new rows with "Add Row" button. S.No updates automatically.<br>
+4. Select font/color and "Apply To" options to style text.<br>
+5. Print or Save as PDF using respective buttons.
+</p>
+<p style="color:#7C2D12; font-family:'Georgia', serif; line-height:1.5;">
+తెలుగు:<br>
+1. ఏ సెల్‌ని click చేసి నేరుగా మార్చవచ్చు.<br>
+2. టేబుల్ నిర్మాణం: మొదటి రో – School Name, రెండో రో – Class & Date, మూడో రో – S.No, Subject, Homework. ఏదైనా సెల్ పై క్లిక్ చేసి కంటెంట్ నేరుగా మార్చవచ్చు.<br>
+3. "Add Row" తో కొత్త రోలు జోడించండి. S.No ఆటోమేటిక్ గా update అవుతుంది.<br>
+4. Font/Color మరియు "Apply To" ఉపయోగించి టెక్స్ట్ స్టైల్ చేయవచ్చు.<br>
+5. Print లేదా PDF గా download చేసుకోవచ్చు.
+</p>
+<button onclick="closeManual()" style="margin-top:10px;">Close</button>
+</div>
+
+<script>
+const diaryTable = document.getElementById('diaryTable');
+const tbody = diaryTable.querySelector('tbody');
+let selectedCell = null;
+
+// Cell selection
+diaryTable.addEventListener('click', e=>{
+  if(e.target.tagName==='TD' || e.target.tagName==='TH'){
+    selectedCell = e.target;
+  }
+});
+
+// Apply font/color
+function applyStyle(styleProp, value){
+  const group = document.getElementById('applyTo').value;
+  let cells = [];
+  if(group==='cell' && selectedCell) cells.push(selectedCell);
+  else if(group==='header') cells = [...diaryTable.querySelectorAll('thead tr:nth-child(3) th')];
+  else if(group==='body') cells = [...tbody.querySelectorAll('td')];
+  else if(group==='top') cells = [...diaryTable.querySelectorAll('thead tr th')];
+  cells.forEach(c=>{ if(c) c.style[styleProp]=value; });
+}
+
+document.getElementById('textColor').addEventListener('input', e=>applyStyle('color', e.target.value));
+document.getElementById('textFont').addEventListener('change', e=>applyStyle('fontFamily', e.target.value));
+
+// Add row
+function addRow(){
+  const newRow = tbody.insertRow();
+  for(let i=0;i<3;i++){
+    const cell = newRow.insertCell();
+    if(i>0) cell.contentEditable = true;
+  }
+  updateSerialNumbers();
+}
+
+// Update S.No
+function updateSerialNumbers(){
+  const rows = tbody.querySelectorAll('tr');
+  rows.forEach((row, index)=>{ row.cells[0].textContent = index+1; });
+}
+
+// Print
+function printDiary(){ window.print(); }
+
+// Export PDF (only table)
+function exportPDF(){
+  const table = diaryTable.cloneNode(true); // clone table only
+  const container = document.createElement('div');
+  container.appendChild(table);
+
+  // Apply computed styles for borders and fonts
+  container.querySelectorAll('th, td').forEach(cell=>{
+    const cs = window.getComputedStyle(cell);
+    cell.style.fontFamily = cs.fontFamily;
+    cell.style.fontSize = cs.fontSize;
+    cell.style.color = cs.color;
+    cell.style.backgroundColor = cs.backgroundColor;
+    cell.style.textAlign = cs.textAlign;
+    cell.style.border='1px solid #000';
+    cell.style.boxSizing='border-box';
+  });
+
+  html2pdf().from(container).set({
+    margin: 0.2,
+    filename:'SchoolDiary.pdf',
+    html2canvas:{ scale:2, useCORS:true },
+    jsPDF:{ unit:'in', format:'a4', orientation:'landscape' }
+  }).save();
+}
+
+// User Manual
+function showManual(){ document.getElementById('manualModal').style.display='block'; }
+function closeManual(){ document.getElementById('manualModal').style.display='none'; }
+</script>
+</body>
+</html>

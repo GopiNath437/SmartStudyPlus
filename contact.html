@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Contact Us</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+
+<section class="contact-section">
+  <div class="contact-container">
+
+    <!-- LEFT IMAGE -->
+    <div class="contact-image">
+      <img src="./contactimg.jpg" alt="contact">
+    </div>
+
+    <!-- RIGHT FORM -->
+    <div class="contact-form">
+      <h2>Contact Us</h2>
+<form onsubmit="sendToWhatsApp(event)">
+  <input type="text" id="name" placeholder="Enter your Name" required>
+  <input type="tel" id="phone" placeholder="Enter your phone number" required>
+  <textarea id="message" placeholder="Message"></textarea>
+
+  <!-- <label class="terms">
+    <input type="checkbox" required> I accept the Terms of Service
+  </label> -->
+
+  <button type="submit">SUBMIT</button>
+</form>
+    </div>
+
+  </div>
+
+  <!-- INFO BOXES -->
+  <div class="info-boxes">
+
+  <div class="box">
+    <h3>📞 CALL US</h3>
+    <a href="tel:+917396562268">+91 7396562268</a>
+  <a href="https://mail.google.com/mail/?view=cm&fs=1&to=smartstudyplus7@gmail.com" target="_blank">
+  smartstudyplus7@gmail.com
+</a>
+  </div>
+
+<div class="box">
+  <h3>🌐 FOLLOW US</h3>
+
+  <div class="social-icons">
+    <a href="https://instagram.com/smartstudyplus7" target="_blank"><i class="fab fa-instagram"></i></a>
+    <a href="https://facebook.com/smartstudyplus7" target="_blank"><i class="fab fa-facebook-f"></i></a>
+    <a href="https://www.youtube.com/@smartstudyplus7" target="_blank"><i class="fab fa-youtube"></i></a>
+   <a href="https://wa.me/917396562268" target="_blank"><i class="fab fa-whatsapp"></i></a>
+  </div>
+
+</div>
+
+  <div class="box">
+    <h3>⏰ HOURS</h3>
+    <p>Mon – Fri: 11 am – 8 pm</p>
+    <p>Sat, Sun: 6 am – 8 pm</p>
+  </div>
+
+</div>
+
+  </div>
+
+</section>
+
+<script>
+function sendToWhatsApp(e) {
+  e.preventDefault();
+
+  let name = document.getElementById("name").value;
+  let phone = document.getElementById("phone").value;
+  let message = document.getElementById("message").value;
+
+  let whatsappNumber = "917396562268"; // 👉 your WhatsApp number (with country code)
+
+  let text = `Name: ${name}%0APhone: ${phone}%0AMessage: ${message}`;
+
+  let url = `https://wa.me/${whatsappNumber}?text=${text}`;
+
+  window.open(url, "_blank");
+  document.querySelector("form").reset();
+}
+</script>
+</body>
+</html>

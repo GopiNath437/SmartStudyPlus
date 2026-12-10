@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MoM Register</title>
+
+<!-- FileSaver and docx -->
+<script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@7.8.2/build/index.min.js"></script>
+
+<style>
+  body {
+    font-family: Segoe UI, Arial, sans-serif;
+    background: #f4f6f8;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+  }
+  .card {
+    width: 950px;
+    background: #fff;
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  }
+  label { display:block; margin-top:10px; font-weight:600 }
+  input, textarea, select {
+    width:100%;
+    padding:8px;
+    border:1px solid #ccc;
+    border-radius:6px;
+    margin-top:6px;
+  }
+  button {
+    margin-top:12px;
+    padding:8px 12px;
+    border-radius:6px;
+    border:0;
+    color:#fff;
+    background:#1a73e8;
+    cursor:pointer;
+  }
+  .small-btn { background:#6f42c1; margin-left:8px; padding:6px 10px }
+  table { width:100%; border-collapse:collapse; margin-top:14px }
+  th, td { border:1px solid #ddd; padding:8px }
+  th { background:#1a73e8; color:#fff }
+  .photo-block { display:flex; gap:8px; align-items:center; margin-top:8px }
+  .photo-block img { width:110px; height:70px; object-fit:cover; border-radius:6px; border:1px solid #ccc }
+  .actions { display:flex; gap:8px }
+  .note { margin-top:8px; color:#666 }
+  
+  /* Manual Button */
+  #manualBtn {
+    position: fixed; top: 20px; right: 20px; z-index: 9999;
+    background: #2563eb; padding: 10px 18px; border-radius:6px;
+    font-family: Segoe UI; color:white; cursor:pointer;
+  }
+  
+  /* Manual Modal */
+  #manualModal {
+    display: none;
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: #fff;
+    border-radius:10px;
+    padding:20px;
+    width:500px;
+    max-width:90%;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    z-index:9999;
+    overflow-y:auto;
+    max-height:80%;
+  }
+  #manualModal button {
+    display:block;
+    margin:20px auto 0;
+  }
+</style>
+</head>
+
+<body>
+
+<!-- User Manual Button -->
+<button id="manualBtn" onclick="openManual()">📘 User Manual</button>
+
+<!-- User Manual Modal -->
+<div id="manualModal">
+  <h2 style="text-align:center; color:#2563eb;">User Manual</h2>
+  <p style="color:blue; line-height:1.6;">
+    <b>ENGLISH:</b><br><br>
+    1. Fill Meeting Title, Date & Time, Venue, Chairperson, Attendees.<br>
+    2. <b>Date & Time is required</b> — if Time is missing, record will NOT appear in table.<br>
+    3. Enter Agenda, Discussion Notes, Decisions.<br>
+    4. Add Action Items using “Add Action Item”.<br>
+    5. Add Supporting Photos using “Add Photo”.<br>
+    6. Click <b>Add/Update Record</b> to save your entry.<br>
+    7. Use <b>Edit</b> or <b>Delete</b> to modify existing records.<br>
+    8. Click <b>Save to Word</b> to export all records.<br>
+    9. All fields optional except Date & Time.
+  </p>
+  <hr>
+  <p style="color:#7C2D12; line-height:1.6;">
+    <b>తెలుగు:</b><br><br>
+    1. Meeting Title, Date & Time, Venue, Chairperson, Attendees నింపండి.<br>
+    2. <b>Date & Time తప్పనిసరి</b>, Time లేకపోతే రికార్డు table లో కనిపించదు.<br>
+    3. Agenda, Discussion Notes, Decisions నమోదు చేయండి.<br>
+    4. “Add Action Item” నొక్కి చర్యలు జోడించండి.<br>
+    5. “Add Photo” నొక్కి ఫోటోలు జోడించండి.<br>
+    6. <b>Add/Update Record</b> నొక్కి సేవ్ చేయండి.<br>
+    7. Edit / Delete ద్వారా మార్చవచ్చు.<br>
+    8. Save to Word నొక్కి అన్నీ export చేయండి.<br>
+    9. అన్ని fields optional కానీ Date & Time తప్పనిసరి.
+  </p>
+  <button onclick="closeManual()" style="background:#2563eb;">Close</button>
+</div>
+
+<div class="card">
+  <h2 style="text-align:center; color:#0A4D9C; font-weight:700; margin:10px 0;">Minutes Register</h2>
+
+  <label>Meeting Title / Subject</label>
+  <input id="meetingTitle" placeholder="Meeting about ...">
+
+  <label>Meeting Date & Time</label>
+  <input id="meetingDateTime" type="datetime-local">
+
+  <label>Venue / Location</label>
+  <input id="venue">
+
+  <label>Chairperson</label>
+  <input id="chairperson">
+
+  <label>Attendees (comma separated)</label>
+  <textarea id="attendees" rows="2"></textarea>
+
+  <label>Agenda Items</label>
+  <textarea id="agenda" rows="3"></textarea>
+
+  <label>Discussion / Notes</label>
+  <textarea id="discussion" rows="3"></textarea>
+
+  <label>Decisions / Resolutions</label>
+  <textarea id="decisions" rows="2"></textarea>
+
+  <h4 style="margin-top:14px">Action Items</h4>
+  <div id="actionItemsContainer"></div>
+  <button id="addActionItem" class="small-btn" style="background:#0b79d0">+ Add Action Item</button>
+
+  <h4 style="margin-top:14px">Supporting Photos (optional)</h4>
+  <div id="photos"></div>
+  <button id="addPhotoBlock" class="small-btn">+ Add Photo</button>
+
+  <div style="margin-top:14px">
+    <button id="addRecord">Add / Update Record</button>
+    <button id="clearForm" class="small-btn" style="background:#888">Clear Form</button>
+  </div>
+
+  <div class="note">Add records, then click <strong>Save to Word</strong> to export—all records start on a new page.</div>
+
+  <h3 style="margin-top:18px">Added Records</h3>
+  <table id="recordsTable">
+    <thead><tr><th>#</th><th>Title</th><th>Date & Time</th><th>Chairperson</th><th>Actions</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <div style="margin-top:14px" class="actions">
+    <button id="wordBtn">Save to Word</button>
+  </div>
+
+  <div id="msg" class="note"></div>
+</div>
+
+<script>
+/* Manual modal */
+function openManual(){ document.getElementById("manualModal").style.display="block"; }
+function closeManual(){ document.getElementById("manualModal").style.display="none"; }
+
+/* Data store */
+let records = [];
+let editIndex = -1;
+
+/* Show message */
+function showMsg(t,color="#2b8a3e"){ 
+  const el=document.getElementById("msg"); el.style.color=color; el.innerText=t; 
+  setTimeout(()=>el.innerText="",2500); 
+}
+
+/* Action item block */
+function addActionItemBlock(task="",responsible="",deadline="",status="Pending"){
+  const wrap=document.createElement("div");
+  wrap.style.display="flex"; wrap.style.gap="8px"; wrap.style.marginTop="8px";
+
+  const iTask=document.createElement("input"); iTask.placeholder="Action"; iTask.value=task;
+  const iResp=document.createElement("input"); iResp.placeholder="Responsible"; iResp.value=responsible;
+  const iDead=document.createElement("input"); iDead.type="date"; iDead.value=deadline;
+  const sel=document.createElement("select"); ["Pending","In Progress","Completed"].forEach(s=>{
+    const o=document.createElement("option"); o.value=s; o.text=s; if(s===status)o.selected=true; sel.appendChild(o);
+  });
+  const btn=document.createElement("button"); btn.textContent="Remove"; btn.style.background="#dc3545"; btn.style.color="#fff";
+  btn.onclick=()=>wrap.remove();
+
+  [iTask,iResp,iDead,sel,btn].forEach(x=>{ x.style.padding="6px"; wrap.appendChild(x); });
+  document.getElementById("actionItemsContainer").appendChild(wrap);
+}
+document.getElementById("addActionItem").addEventListener("click", ()=> addActionItemBlock());
+
+/* Photo block */
+function addPhotoBlock(src="",caption=""){
+  const wrap=document.createElement("div"); wrap.className="photo-block";
+  const f=document.createElement("input"); f.type="file"; f.accept="image/*";
+  const cap=document.createElement("input"); cap.placeholder="Caption"; cap.value=caption;
+  const img=document.createElement("img"); img.src=src||"";
+  f.onchange=()=>{ const file=f.files[0]; if(!file) return; const r=new FileReader(); r.onload=e=>img.src=e.target.result; r.readAsDataURL(file); };
+  const btn=document.createElement("button"); btn.textContent="Remove"; btn.style.background="#dc3545"; btn.style.color="#fff"; btn.onclick=()=>wrap.remove();
+  [f,cap,img,btn].forEach(el=>wrap.appendChild(el));
+  document.getElementById("photos").appendChild(wrap);
+}
+document.getElementById("addPhotoBlock").addEventListener("click", ()=> addPhotoBlock());
+
+/* Add / Update record */
+document.getElementById("addRecord").addEventListener("click", ()=>{
+  const actionItems=[];
+  document.querySelectorAll("#actionItemsContainer > div").forEach(div=>{
+    const els=div.querySelectorAll("input,select");
+    actionItems.push({ task: els[0].value||"-", responsible: els[1].value||"-", deadline: els[2].value||"-", status: els[3].value||"Pending" });
+  });
+
+  const photos=[];
+  document.querySelectorAll("#photos .photo-block").forEach(pb=>{
+    const img=pb.querySelector("img").src||"";
+    const cap=pb.querySelector("input[placeholder='Caption']")?.value||"";
+    if(img) photos.push({img,caption:cap});
+  });
+
+  const rec = {
+    meetingTitle: document.getElementById("meetingTitle").value || "Untitled Meeting",
+    meetingDateTime: document.getElementById("meetingDateTime").value || "",
+    venue: document.getElementById("venue").value || "",
+    chairperson: document.getElementById("chairperson").value || "",
+    attendees: document.getElementById("attendees").value || "",
+    agenda: document.getElementById("agenda").value || "",
+    discussion: document.getElementById("discussion").value || "",
+    decisions: document.getElementById("decisions").value || "",
+    actionItems, photos
+  };
+
+  if(editIndex >=0){ records[editIndex]=rec; showMsg("Record updated"); }
+  else { records.push(rec); showMsg("Record added"); }
+
+  editIndex=-1;
+  clearForm(); renderTable();
+});
+
+/* Clear form */
+document.getElementById("clearForm").addEventListener("click", clearForm);
+function clearForm(){
+  ["meetingTitle","meetingDateTime","venue","chairperson","attendees","agenda","discussion","decisions"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("actionItemsContainer").innerHTML="";
+  document.getElementById("photos").innerHTML="";
+}
+
+/* Table render */
+function renderTable(){
+  const tbody=document.querySelector("#recordsTable tbody");
+  tbody.innerHTML="";
+  records.forEach((r,idx)=>{
+    const tr=tbody.insertRow();
+    tr.insertCell().innerText=idx+1;
+    tr.insertCell().innerText=r.meetingTitle;
+    tr.insertCell().innerText=r.meetingDateTime;
+    tr.insertCell().innerText=r.chairperson;
+    const actions=tr.insertCell();
+    const edit=document.createElement("button"); edit.textContent="Edit"; edit.style.background="#ffc107"; edit.style.color="#000";
+    const del=document.createElement("button"); del.textContent="Delete"; del.style.background="#dc3545";
+    edit.onclick=()=>{
+      ["meetingTitle","meetingDateTime","venue","chairperson","attendees","agenda","discussion","decisions"].forEach(id=>document.getElementById(id).value=r[id]);
+      document.getElementById("actionItemsContainer").innerHTML=""; r.actionItems.forEach(a=>addActionItemBlock(a.task,a.responsible,a.deadline,a.status));
+      document.getElementById("photos").innerHTML=""; r.photos.forEach(p=>addPhotoBlock(p.img,p.caption));
+      editIndex=idx; showMsg("Editing record "+(idx+1),"#0b79d0");
+    };
+    del.onclick=()=>{ if(confirm("Delete this record?")){ records.splice(idx,1); renderTable(); showMsg("Deleted","#d13232"); } };
+    actions.appendChild(edit); actions.appendChild(del);
+  });
+}
+
+/* Word Export */
+function base64ToArrayBuffer(base64){
+  if(!base64 || !base64.startsWith("data:")) return null;
+  const binary=atob(base64.split(",")[1]);
+  const len=binary.length; const buffer=new ArrayBuffer(len); const view=new Uint8Array(buffer);
+  for(let i=0;i<len;i++) view[i]=binary.charCodeAt(i);
+  return buffer;
+}
+
+document.getElementById("wordBtn").addEventListener("click", async ()=>{
+  if(records.length===0){ showMsg("No records to export","#d13232"); return; }
+  const { Document, Packer, Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell, WidthType, AlignmentType, ImageRun, PageBreak, BorderStyle } = window.docx;
+  function addCell(text,bold=false,size=26){ return new TableCell({children:[new Paragraph({children:[new TextRun({text,bold,size})]})], borders:{top:{style:BorderStyle.SINGLE},bottom:{style:BorderStyle.SINGLE},left:{style:BorderStyle.SINGLE},right:{style:BorderStyle.SINGLE}}}); }
+
+  const sections = records.map((rec,idx)=>{
+    const children=[];
+    children.push(new Paragraph({alignment:AlignmentType.CENTER, children:[new TextRun({text:rec.meetingTitle||"MEETING MINUTES",bold:true,size:44})]}));
+    children.push(new Paragraph(""), new Paragraph({children:[new TextRun({text:`Date & Time: ${rec.meetingDateTime||"-"}`,bold:true})]}));
+    children.push(new Paragraph({children:[new TextRun({text:`Venue: ${rec.venue||"-"}`,bold:true})]}));
+    children.push(new Paragraph({children:[new TextRun({text:`Chairperson: ${rec.chairperson||"-"}`,bold:true})]}));
+    children.push(new Paragraph(""), new Paragraph({children:[new TextRun({text:"Attendees",bold:true,size:32})]}));
+    children.push(new Paragraph({children:[new TextRun({text:rec.attendees||"-"})]}), new Paragraph(""), new Paragraph({children:[new TextRun({text:"Agenda Items",bold:true,size:32})]}));
+
+    const agendaTable = new Table({ width:{size:100,type:WidthType.PERCENTAGE}, rows:[
+      new TableRow({children:[addCell("Agenda",true,28),addCell(rec.agenda||"-",false,26)]}),
+      new TableRow({children:[addCell("Discussion / Notes",true,28),addCell(rec.discussion||"-",false,26)]}),
+      new TableRow({children:[addCell("Decisions / Resolutions",true,28),addCell(rec.decisions||"-",false,26)]})
+    ]});
+    children.push(agendaTable,new Paragraph(""), new Paragraph({children:[new TextRun({text:"Action Items",bold:true,size:32})]}));
+
+    const actionHeader=new TableRow({children:[addCell("Action",true,28),addCell("Responsible",true,28),addCell("Deadline",true,28),addCell("Status",true,28)], tableHeader:true});
+    const actionRows=(rec.actionItems||[]).map(item=>new TableRow({children:[addCell(item.task||"-"),addCell(item.responsible||"-"),addCell(item.deadline||"-"),addCell(item.status||"-")]}));
+    children.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:[actionHeader,...actionRows]}), new Paragraph(""));
+
+    if(rec.photos && rec.photos.length){
+      children.push(new Paragraph({children:[new TextRun({text:"Supporting Photos",bold:true,size:32})]}));
+      rec.photos.forEach(p=>{
+        const buffer=base64ToArrayBuffer(p.img);
+        if(buffer){ children.push(new Paragraph({children:[new ImageRun({data:buffer,transformation:{width:300,height:200}})]}));
+          if(p.caption) children.push(new Paragraph({alignment:AlignmentType.CENTER,children:[new TextRun({text:p.caption,size:24})]}));
+          children.push(new Paragraph(""));
+        }
+      });
+    }
+
+    const noBorders={top:{style:BorderStyle.NONE},bottom:{style:BorderStyle.NONE},left:{style:BorderStyle.NONE},right:{style:BorderStyle.NONE}};
+    const sigTable=new Table({width:{size:100,type:WidthType.PERCENTAGE},borders:noBorders,rows:[
+      new TableRow({borders:noBorders,children:[
+        new TableCell({width:{size:50,type:WidthType.PERCENTAGE},borders:noBorders,children:[new Paragraph({children:[new TextRun("")]}),new Paragraph({children:[new TextRun("Signatures")]})]}),
+        new TableCell({width:{size:50,type:WidthType.PERCENTAGE},borders:noBorders,children:[new Paragraph({alignment:AlignmentType.RIGHT,children:[new TextRun("")]}),new Paragraph({alignment:AlignmentType.RIGHT,children:[new TextRun("Chairperson Signature")]})]})
+      ]})
+    ]});
+    children.push(sigTable);
+    if(idx<records.length-1) children.push(new Paragraph({children:[new PageBreak()]}));
+    return {children};
+  });
+
+  const doc=new Document({sections});
+  const blob=await Packer.toBlob(doc);
+  saveAs(blob,"Meeting_Minutes.docx");
+  showMsg("Word exported successfully!");
+});
+</script>
+</body>
+</html>

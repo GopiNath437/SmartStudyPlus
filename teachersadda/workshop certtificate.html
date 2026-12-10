@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Certificate of Completion</title>
+
+<!-- REQUIRED LIBRARIES -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f2f5;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.form-box {
+    width: 300px;
+    background: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.form-box input, .form-box select, .form-box button {
+    width: 100%;
+    padding: 8px;
+    margin-bottom: 10px;
+}
+
+#certificate {
+    width: 850px;
+    min-height: 600px;
+    background: white;
+    padding: 20px 40px;
+    border-radius: 20px;
+    border: 10px solid #b8860b;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+}
+
+.logos {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+}
+
+.logos img {
+    max-height: 80px;
+    max-width: 150px;
+}
+
+.header {
+    width: 65%;
+    background: #b8860b;
+    color: white;
+    font-size: 28px;
+    font-weight: bold;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+    margin: 20px 0;
+}
+
+.content {
+    font-size: 18px;
+    line-height: 1.6;
+    color: #333;
+    margin: 0 40px;
+    text-align: center;
+}
+
+.name-designation {
+    margin: 15px 0;
+    font-weight: bold;
+    font-size: 22px;
+}
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 40px;
+    width: 90%;
+}
+
+.sign-block {
+    text-align: center;
+}
+
+.sign-block img {
+    max-width: 150px;
+    max-height: 60px;
+    display: block;
+    margin-bottom: 5px;
+}
+/* ✅ USER MANUAL POPUP STYLE (ONLY ADDITION) */
+#userManual {
+    display:none;
+    position:fixed;
+    top:0;left:0;
+    width:100%;height:100%;
+    background:rgba(0,0,0,0.6);
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+}
+#manualBox {
+    background:#fff;
+    width:70%;
+    max-height:80%;
+    padding:20px;
+    border-radius:10px;
+    overflow-y:auto;
+}
+</style>
+<h2 style="color:red; text-align:center; font-weight:bold;">Single / Bulk Certificates</h2>
+
+</head>
+
+<body>
+
+
+
+<div class="container">
+
+    <!-- FORM BOX -->
+    <div class="form-box">
+<div style="text-align:center; margin: 20px 0;">
+    <button onclick="openManual()" style="padding:8px 16px; font-size:16px;">User Manual</button>
+</div>
+        <label>Left Logo:</label>
+        <input type="file" id="logoLeftInput" accept="image/*">
+
+        <label>Right Logo:</label>
+        <input type="file" id="logoRightInput" accept="image/*">
+
+        <label>Recipient Name:</label>
+        <input type="text" id="nameInput" placeholder="Enter Name">
+<!-- ✅ DESIGNATION FIELD ADDED -->
+        <label>Designation/Class:</label>
+        <input type="text" id="designationInput" placeholder="Enter Designation/Class">
+  
+
+        <label>Training / Workshop Name:</label>
+        <input type="text" id="trainingInput" placeholder="Enter Training Name">
+
+        <label>Start Date:</label>
+        <input type="date" id="startDateInput">
+
+        <label>End Date:</label>
+        <input type="date" id="endDateInput">
+
+        <label>Organization / Institution Name:</label>
+        <input type="text" id="orgInput" placeholder="Enter Organization">
+
+        <hr>
+
+        <label>Left Signature:</label>
+        <input type="file" id="signLeftInput" accept="image/*">
+        <input type="text" id="signLeftTitle" placeholder="Title">
+        <input type="text" id="signLeftOrg" placeholder="Organization">
+
+        <label>Right Signature:</label>
+        <input type="file" id="signRightInput" accept="image/*">
+        <input type="text" id="signRightTitle" placeholder="Title">
+        <input type="text" id="signRightOrg" placeholder="Organization">
+<hr>
+<label>Border Color:</label>
+<input type="color" id="borderColorInput" value="#b8860b">
+
+<label>Border Width (px):</label>
+<input type="number" id="borderWidthInput" value="10" min="1" max="50">
+
+<label>Border Style:</label>
+<select id="borderStyleInput">
+    <option value="solid">Solid</option>
+    <option value="dashed">Dashed</option>
+    <option value="double">Double</option>
+    <option value="groove">Groove</option>
+</select>
+
+        <hr>
+
+        <button onclick="downloadPNG()">Download PNG</button>
+        <button onclick="downloadPDF()">Download PDF</button>
+
+        <hr>
+
+        <label>Upload Excel (Names Only):</label>
+        <input type="file" id="excelInput" accept=".xlsx">
+
+        <button style="background:#1a237e;color:white;" onclick="generateZip()">Generate ZIP Certificates</button>
+
+    </div>
+
+<!-- ✅ USER MANUAL POPUP -->
+<div id="userManual">
+  <div id="manualBox">
+    
+    <h2 style="text-align:center;">User Manual / వినియోగ విధానం</h2>
+<h3 style="color:red;text-align:center;"> Single Certificate/Bulk Certificate Generation/Empty Certificate Generation</h3>
+<hr>
+
+    <!-- TELUGU SECTION -->
+    <h3>ఒకే సర్టిఫికేట్ / Single Certificate</h3>
+    <ol>
+      <li>ఎడమ మరియు కుడి లోగోలు అప్‌లోడ్ చేయండి.</li>
+      <li>పేరు మరియు Designation/Class నమోదు చేయండి.</li>
+      <li>శిక్షణ / వర్క్‌షాప్ వివరాలు నమోదు చేయండి.</li>
+      <li>ఎడమ మరియు కుడి సంతకాలు అప్‌లోడ్ చేయండి.</li>
+      <li>అంచుల రంగు, వెడల్పు మరియు శైలి అవసరానికి అనుగుణంగా సర్దుబాటు చేయండి.</li>
+      <li>ఒకే సర్టిఫికేట్ కావాలంటే <strong>PNG</strong> లేదా <strong>PDF</strong> డౌన్లోడ్ చేయండి.</li>
+    </ol>
+
+    <h3>బల్క్ సర్టిఫికేట్ సృష్టి / Bulk Certificate Generation</h3>
+    <ol>
+      <li>అనేక పేర్లు మరియు Designation/Class తో Excel ఫైల్ ఉంటే, దాన్ని అప్‌లోడ్ చేసి bulk certificates ZIP ఫైల్‌లో సృష్టించవచ్చు.</li>
+      <li>ప్రతి bulk certificate Excel లోని Name మరియు Designation fields ను కలిగి ఉంటుంది.</li>
+      <li><strong>Excel ఫైల్‌లో కేవలం "Name" మరియు "Designation" కాలమ్స్ మాత్రమే అంగీకరించబడతాయి.</strong> కాలమ్స్ వేరే పేర్లు ఇచ్చినా, accept చేయబడవు.</li>
+    </ol>
+
+    <h3>ఎంప్టీ సర్టిఫికేట్ సృష్టి / Empty Certificate Generation</h3>
+    <ol>
+      <li>College/స్కూల్ logos మరియు Principal / Coordinator digital signatures తో మీరు <strong>empty certificate</strong> డౌన్లోడ్ చేసుకోవాలంటే Name మరియు Designation fields fill చేయకుండా PNG లేదా PDF click చేయండి.</li>
+      <li>మీకు కావాలంటే, మీకు కావలసిన అన్ని fields fill చేసి డౌన్లోడ్ చేయవచ్చు.</li>
+      <li>Fields అన్నీ optional; మీరు కావలసిన data fields మాత్రమే enter చేసి download చేసుకోవచ్చు.</li>
+    </ol>
+
+    <!-- ENGLISH SECTION -->
+    <h3>Single Certificate</h3>
+    <ol>
+      <li>Upload the left and right logos.</li>
+      <li>Enter the Name and Designation/Class.</li>
+      <li>Enter Training / Workshop details.</li>
+      <li>Upload left and right signatures.</li>
+      <li>Adjust border color, width, and style as needed.</li>
+      <li>If you want a single certificate, click <strong>Download PNG</strong> or <strong>Download PDF</strong>.</li>
+    </ol>
+
+    <h3>Bulk Certificate Generation</h3>
+    <ol>
+      <li>If you have an Excel file with multiple names and designations/classes, upload it to generate bulk certificates in a ZIP file.</li>
+      <li>Each bulk certificate will include the Name and Designation from the Excel file.</li>
+      <li><strong>Only columns titled "Name" and "Designation" are accepted.</strong> Any other column names or extra data will not be processed.</li>
+    </ol>
+
+    <h3>Empty Certificate Generation</h3>
+    <ol>
+      <li>With college/school logos and Principal/Coordinator digital signatures, you can download an <strong>empty certificate</strong> without filling the Name and Designation fields by simply clicking PNG or PDF.</li>
+      <li>If you want, you can fill in any fields you need and download the certificate.</li>
+      <li>All fields are optional; you can enter only the data fields you want and download.</li>
+    </ol>
+
+    <div style="text-align:center; margin-top:20px;">
+      <button onclick="closeManual()" style="padding:10px 20px; font-size:16px;">Close / మూసివేయండి</button>
+    </div>
+
+  </div>
+</div>
+
+
+    <!-- CERTIFICATE PREVIEW -->
+    <div id="certificate">
+
+        <div class="logos">
+            <img id="logoLeft" style="display:none;">
+            <img id="logoRight" style="display:none;">
+        </div>
+
+        <div class="header">Certificate of Completion</div>
+
+        <div class="content">
+            This is to certify that
+            <div class="name-designation">
+  <span id="certName">__________</span><span>,</span>
+  <small><span id="certDesignation">________________</span></small>
+</div>
+
+            has successfully completed the
+            <span id="certTraining">__________</span>,
+            conducted by
+            <span id="certOrg">__________</span>
+            from
+            <span id="certStart">__________</span>
+            to
+            <span id="certEnd">__________</span>.
+
+            <br><br>
+
+            Throughout the program, they demonstrated professionalism,
+            consistency, and active participation.
+        </div>
+
+        <div class="footer">
+            <div class="sign-block">
+                <img id="signLeft">
+                <div id="signLeftTitleText"></div>
+                <div id="signLeftOrgText"></div>
+            </div>
+
+            <div class="sign-block">
+                <img id="signRight">
+                <div id="signRightTitleText"></div>
+                <div id="signRightOrgText"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+function readFile(input, imgId) {
+    const file = input.files[0];
+    if (!file) return;
+    const img = document.getElementById(imgId);
+    const reader = new FileReader();
+    reader.onload = e => { img.src = e.target.result; img.style.display="block"; };
+    reader.readAsDataURL(file);
+}
+
+document.querySelectorAll("input").forEach(el => {
+    el.addEventListener("input", updateCertificate);
+});
+
+function updateCertificate() {
+    // Update certificate text
+    document.getElementById("certName").innerText = nameInput.value || "__________";
+document.getElementById("certDesignation").innerText = designationInput.value || "";
+    document.getElementById("certTraining").innerText = trainingInput.value || "__________";
+    document.getElementById("certOrg").innerText = orgInput.value || "__________";
+    document.getElementById("certStart").innerText = startDateInput.value || "__________";
+    document.getElementById("certEnd").innerText = endDateInput.value || "__________";
+
+    // Update signatures
+    signLeftTitleText.innerText = signLeftTitle.value;
+    signLeftOrgText.innerText = signLeftOrg.value;
+    signRightTitleText.innerText = signRightTitle.value;
+    signRightOrgText.innerText = signRightOrg.value;
+
+    // Update logos & signatures images
+    readFile(logoLeftInput, "logoLeft");
+    readFile(logoRightInput, "logoRight");
+    readFile(signLeftInput, "signLeft");
+    readFile(signRightInput, "signRight");
+
+    // --- Dynamic Border & Header ---
+    const cert = document.getElementById("certificate");
+    if (document.getElementById("borderColorInput")) {
+        const color = document.getElementById("borderColorInput").value;
+        const width = document.getElementById("borderWidthInput").value;
+        const style = document.getElementById("borderStyleInput").value;
+
+        cert.style.borderColor = color;
+        cert.style.borderWidth = width + "px";
+        cert.style.borderStyle = style;
+
+        // Optional: header background matches border color
+        document.querySelector(".header").style.backgroundColor = color;
+    }
+}
+
+
+/* DOWNLOAD PNG */
+function downloadPNG() {
+    certificate.scrollIntoView(); // Ensure certificate is fully visible
+    html2canvas(certificate, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        scrollX: 0,
+        scrollY: -window.scrollY,
+        windowWidth: certificate.scrollWidth,
+        windowHeight: certificate.scrollHeight,
+        backgroundColor: null
+    }).then(canvas => {
+        const link = document.createElement("a");
+        link.download = "certificate.png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+    });
+}
+
+/* DOWNLOAD PDF */
+function downloadPDF() {
+    certificate.scrollIntoView();
+    html2canvas(certificate, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        scrollX: 0,
+        scrollY: -window.scrollY,
+        windowWidth: certificate.scrollWidth,
+        windowHeight: certificate.scrollHeight,
+        backgroundColor: null
+    }).then(canvas => {
+        const imgData = canvas.toDataURL("image/png");
+        const pdf = new jspdf.jsPDF("landscape", "pt", "a4");
+        pdf.addImage(imgData, "PNG", 0, 0, pdf.internal.pageSize.getWidth(), pdf.internal.pageSize.getHeight());
+        pdf.save("certificate.pdf");
+    });
+}
+
+/* BULK ZIP CERTIFICATES */
+async function generateZip() {
+    const file = excelInput.files[0];
+    if (!file) return alert("Upload Excel!");
+
+    const reader = new FileReader();
+
+    reader.onload = async e => {
+        const workbook = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet);
+
+        if (!rows.length || !rows[0].Name) {
+            alert("Excel must contain NAME column");
+            return;
+        }
+
+        const zip = new JSZip();
+
+        // LOOP — create certificates for each row
+        for (let r of rows) {
+            // Update Name and Designation for the certificate
+            certName.innerText = r.Name || "__________";
+            certDesignation.innerText = r.Designation || "__________";
+
+            // Generate canvas for the certificate
+            let canvas = await html2canvas(certificate, {
+                scale: 2,
+                useCORS: true,
+                allowTaint: true,
+                scrollX: 0,
+                scrollY: -window.scrollY,
+                windowWidth: certificate.scrollWidth,
+                windowHeight: certificate.scrollHeight + 150,
+                backgroundColor: null,
+                removeContainer: true,
+                x: 0,
+                y: 0
+            });
+
+            // Convert canvas to PNG and add to ZIP
+            let img = canvas.toDataURL("image/png").split(",")[1];
+            zip.file(`${r.Name} - ${r.Designation || "NoDesignation"}.png`, img, { base64: true });
+        }
+
+        // Generate ZIP file
+        zip.generateAsync({ type: "blob" }).then(blob => {
+            saveAs(blob, "Certificates.zip");
+        });
+    };
+
+    reader.readAsArrayBuffer(file);
+}
+
+
+
+
+</script>
+<script>
+function openManual() {
+    document.getElementById("userManual").style.display = "flex";
+}
+
+function closeManual() {
+    document.getElementById("userManual").style.display = "none";
+}
+</script>
+</body>
+</html>

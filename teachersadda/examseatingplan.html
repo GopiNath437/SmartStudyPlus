@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Room-wise Examination Seating Arrangement</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+Room:
+</head>
+<body>
+
+<h3>Room-wise Examination Seating Arrangement</h3>
+
+Rooms:
+<input type="number" id="numRooms" value="2" min="1">
+<button onclick="setupRooms()">Next</button>
+<button onclick="undoLast()">Undo</button>
+<button onclick="exportExcel()">Room-wise QP List</button>
+<button onclick="exportPDF()">PDF</button>
+<button onclick="toggleManual()">User Manual</button>
+
+<div id="step2"></div>
+<div id="step3"></div>
+<div id="seatingContainer"></div>
+
+<!-- Manual Popup -->
+<div id="manualPopup" style="
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:70%;
+  max-height:80vh;
+  background:#fff;
+  border-radius:10px;
+  box-shadow:0 0 15px rgba(0,0,0,0.4);
+  padding:15px;
+  overflow-y:auto;
+  display:none;
+  z-index:9999;
+">
+
+  <!-- HEADER -->
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <h3>📘 User Manual</h3>
+    <button onclick="document.getElementById('manualPopup').style.display='none'">❌ Close</button>
+  </div>
+
+  <!-- ================= ENGLISH ================= -->
+  <h3 style="text-align:center">📘 User Manual (English)</h3>
+  <ol>
+    <li><b>Enter Number of Rooms:</b> Enter how many rooms you want and click <b>Next</b>.</li>
+
+    <li><b>Room Setup:</b> For each room, enter:
+      <ul>
+        <li>Room Name</li>
+        <li>Number of Rows</li>
+        <li>Number of Columns</li>
+      </ul>
+    </li>
+
+    <li><b>Upload Student File:</b> Upload Excel or CSV file with student roll numbers / names.</li>
+
+    <li><b>Enter Group Name:</b> When prompted, enter the student group name (Ex: MPC, BSC, etc.).</li>
+
+    <li><b>Select Rooms & Columns:</b>
+      <ul>
+        <li>Select the rooms where students must be filled.</li>
+        <li>Select the columns for seating.</li>
+      </ul>
+    </li>
+
+    <li><b>Fill Students:</b> Click <b>Fill</b> to auto-fill students in selected seats.</li>
+
+    <li><b>Undo:</b> If you make a mistake, click <b>Undo</b>.</li>
+
+    <li><b>Excel Export:</b> Click <b>Room-wise QP List</b> to download:
+      <ul>
+        <li>Room-wise Group Summary</li>
+        <li>Grand Total Group Summary</li>
+      </ul>
+    </li>
+
+    <li><b>PDF Export:</b> Click <b>PDF</b> to download the professional seating plan with:
+      <ul>
+        <li>Room name, date & session</li>
+        <li>Group-wise summary</li>
+        <li>Invigilator name & signature</li>
+      </ul>
+    </li>
+  </ol>
+
+  <hr>
+
+  <!-- ================= TELUGU ================= -->
+  <h3 style="text-align:center">📗 వినియోగదారు మార్గదర్శిని (తెలుగు)</h3>
+  <ol>
+    <li><b>రూమ్‌ల సంఖ్య నమోదు చేయండి:</b> ఎన్ని రూములు కావాలో నమోదు చేసి <b>Next</b> నొక్కండి.</li>
+
+    <li><b>రూమ్ సెటప్:</b> ప్రతి రూమ్ కి:
+      <ul>
+        <li>రూమ్ పేరు</li>
+        <li>వరుసల సంఖ్య (Rows)</li>
+        <li>కాలమ్‌ల సంఖ్య (Columns)</li>
+      </ul>
+    </li>
+
+    <li><b>స్టూడెంట్ ఫైల్ అప్‌లోడ్:</b> Excel లేదా CSV ఫైల్ అప్‌లోడ్ చేయండి.</li>
+
+    <li><b>గ్రూప్ పేరు నమోదు చేయండి:</b> అడిగినప్పుడు విద్యార్థుల గ్రూప్ పేరు ఇవ్వండి (ఉదా: MPC, BSC).</li>
+
+    <li><b>రూములు & కాలమ్‌లు ఎంపిక:</b>
+      <ul>
+        <li>సీటింగ్ చేయాల్సిన రూమ్‌లను సెలెక్ట్ చేయండి.</li>
+        <li>అవసరమైన కాలమ్‌లను టిక్ చేయండి.</li>
+      </ul>
+    </li>
+
+    <li><b>Fill బటన్:</b> <b>Fill</b> నొక్కితే స్టూడెంట్లు ఆటోమేటిక్‌గా కూర్చోబడతారు.</li>
+
+    <li><b>Undo:</b> తప్పు జరిగితే <b>Undo</b> నొక్కండి.</li>
+
+    <li><b>Excel డౌన్‌లోడ్:</b> <b>Room-wise QP List</b> నొక్కితే:
+      <ul>
+        <li>రూమ్-వైస్ గ్రూప్ సమరీ</li>
+        <li>మొత్తం రూమ్‌ల గ్రాండ్ టోటల్</li>
+      </ul>
+    </li>
+
+    <li><b>PDF డౌన్‌లోడ్:</b> <b>PDF</b> నొక్కితే:
+      <ul>
+        <li>రూమ్ పేరు, తేదీ, సెషన్</li>
+        <li>గ్రూప్-వైస్ సమరీ</li>
+        <li>ఇన్విజిలేటర్ పేరు & సంతకం</li>
+      </ul>
+    </li>
+  </ol>
+
+</div>
+
+<script>
+/* ---------- UI & State ---------- */
+function toggleManual(){
+  const box=document.getElementById("manualPopup");
+  box.style.display=(box.style.display==="none"||box.style.display==="")?"block":"none";
+}
+
+let rooms = [], filledTracker = [], history = [], roomGroupSummary = [];
+let uploadColor = "", currentGroup = "";
+const fontColors = ["#FF0000","#0000FF","#008000","#FF8000","#800080","#00CED1"];
+function randomColor(){ return fontColors[Math.floor(Math.random()*fontColors.length)]; }
+
+/* ---------------- ROOM SETUP ---------------- */
+function setupRooms(){
+  const n = +document.getElementById("numRooms").value || 0;
+  if(n <= 0){ alert("Enter valid number of rooms"); return; }
+
+  step2.innerHTML = "<h4>Room Setup</h4>";
+  seatingContainer.innerHTML = "";
+  step3.innerHTML = "";
+  rooms = []; filledTracker = []; history = []; roomGroupSummary = [];
+
+  for(let i=0;i<n;i++){
+    step2.innerHTML += `
+      <div style="margin-bottom:6px">
+        Room: <input id="roomName${i}" value="Room${i+1}">
+        Rows: <input id="roomRows${i}" type="number" value="5" min="1">
+        Cols: <input id="roomCols${i}" type="number" value="5" min="1">
+      </div>
+      <hr>`;
+  }
+
+  step2.innerHTML += `
+    <button onclick="finishRoomSetup()">Done</button>
+    <hr>
+    Upload File <input type="file" id="studentFile">
+    <button onclick="processUpload()">Upload</button>
+  `;
+}
+
+function finishRoomSetup(){
+  const n = +document.getElementById("numRooms").value || 0;
+  let totalSeats = 0;
+  for(let i=0;i<n;i++){
+    const r = +document.getElementById(`roomRows${i}`).value || 0;
+    const c = +document.getElementById(`roomCols${i}`).value || 0;
+    totalSeats += r * c;
+  }
+  alert("✅ Room Setup Completed!\n\nTotal Seats Available: " + totalSeats);
+}
+
+/* ---------------- FILE UPLOAD ---------------- */
+function processUpload(){
+  const fileInput = document.getElementById("studentFile");
+  const file = fileInput.files[0];
+  if(!file){ alert("Please upload a CSV or Excel file"); return; }
+
+  currentGroup = prompt("Enter Group Name:");
+  if(!currentGroup){ alert("Group name required"); return; }
+
+  uploadColor = randomColor();
+  const ext = file.name.split(".").pop().toLowerCase();
+  const reader = new FileReader();
+
+  reader.onload = function(e){
+    let students = [];
+    try{
+      if(ext === "csv"){
+        students = e.target.result.split(/\r?\n/).map(x=>x.trim()).filter(x=>x);
+      } else {
+        const wb = XLSX.read(new Uint8Array(e.target.result), {type:"array"});
+        students = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1})
+                    .flat().filter(x=>x && String(x).trim());
+      }
+    }catch(err){
+      alert("Error reading file: " + err.message);
+      return;
+    }
+    showSelectors(students);
+  };
+
+  if(ext === "csv") reader.readAsText(file);
+  else reader.readAsArrayBuffer(file);
+}
+
+/* ---------------- SELECTION UI ---------------- */
+function showSelectors(students){
+  step3.innerHTML = "<h4>Select Rooms & Columns</h4>";
+  rooms = [];
+  const n = +document.getElementById("numRooms").value || 0;
+
+  for(let i=0;i<n;i++){
+    const r = +document.getElementById(`roomRows${i}`).value || 0;
+    const c = +document.getElementById(`roomCols${i}`).value || 0;
+    const name = document.getElementById(`roomName${i}`).value || `Room${i+1}`;
+
+    rooms.push({name, rows: r, cols: c});
+    if(!filledTracker[i]) filledTracker[i] = Array.from({length:r}, ()=>Array(c).fill(false));
+    if(!roomGroupSummary[i]) roomGroupSummary[i] = {};
+
+    let colsHTML = "";
+    for(let x=0;x<c;x++){
+      const filledSeats = filledTracker[i].reduce((acc,row)=> acc + (row[x] ? 1 : 0), 0);
+      let titleMsg = "";
+      if(filledSeats === r) titleMsg = "Column fully filled";
+      else if(filledSeats > 0) titleMsg = `Only ${r - filledSeats} seats available`;
+      colsHTML += `&nbsp; Col${x+1} <input type="checkbox" name="room${i}" value="${x}" title="${titleMsg}">`;
+    }
+
+    step3.innerHTML += `<div style="margin-bottom:8px"><input type="checkbox" name="rooms" value="${i}"> <b>${name}</b> ${colsHTML}</div><hr>`;
+  }
+
+  // Add listeners for column clicks to warn about filled columns
+  for(let i=0;i<n;i++){
+    const inputs = document.querySelectorAll(`input[name='room${i}']`);
+    inputs.forEach(inp=>{
+      inp.addEventListener('click', function(e){
+        const col = +this.value;
+        const filled = filledTracker[i].reduce((acc,row)=> acc + (row[col]?1:0),0);
+        const total = rooms[i].rows;
+        if(filled === total){
+          e.preventDefault();
+          alert(`⚠ ${rooms[i].name} Column ${col+1} already fully filled!`);
+        } else if(filled > 0){
+          alert(`⚠ ${rooms[i].name} Column ${col+1} has only ${total - filled} seats available`);
+        }
+      });
+    });
+  }
+
+  step3.innerHTML += `<div style="margin-top:8px"><button onclick="smartFill()">Fill</button></div>`;
+  // Store students in dataset
+  step3.dataset.students = JSON.stringify(students);
+}
+
+/* ---------------- SMART FILL ---------------- */
+function smartFill(){
+  if(!step3.dataset.students){ alert("No uploaded students found"); return; }
+  const students = JSON.parse(step3.dataset.students);
+  const selectedRooms = [...document.querySelectorAll("input[name='rooms']:checked")].map(x=>+x.value);
+
+  if(selectedRooms.length === 0){ alert("⚠ Please select at least one room"); return; }
+
+  // Count available seats in chosen columns
+  let available = 0;
+  for(const i of selectedRooms){
+    const r = rooms[i];
+    const cols = [...document.querySelectorAll(`input[name='room${i}']:checked`)].map(x=>+x.value);
+    for(const col of cols){
+      for(let row=0; row<r.rows; row++){
+        if(!filledTracker[i][row][col]) available++;
+      }
+    }
+  }
+
+  if(students.length > available){
+    alert(`Not enough seats. Students: ${students.length}, Available: ${available}`);
+    return;
+  }
+
+  let idx = 0;
+  const undoBatch = [];
+
+  for(const i of selectedRooms){
+    const r = rooms[i];
+    // create room table if not exists
+    if(!document.getElementById(`table-${i}`)){
+      seatingContainer.innerHTML += `
+        <div id="table-${i}" class="room">
+          <div class="headerLine">
+            <div>${r.name}</div>
+            <div>
+              Date: <input type="date" value="${new Date().toISOString().substr(0,10)}">
+              Session: <input value="Morning">
+            </div>
+          </div>
+
+          <table id="roomTable${i}">
+            ${Array.from({length:r.rows}).map(()=>`<tr>${Array.from({length:r.cols}).map(()=>"<td></td>").join("")}</tr>`).join("")}
+          </table>
+
+          <div class="summaryBlock">
+  <table id="summaryTable${i}">
+    <tr><th>Group</th><th>Total</th><th>Present</th><th>Absent</th></tr>
+  </table>
+</div>
+
+<div style="margin-top:15mm; font-weight:bold; display:flex; justify-content:space-between;">
+  <div>Invigilator Name: __________________</div>
+  <div>Signature: __________________</div>
+</div>
+        </div>
+      `;
+    }
+
+    const table = document.getElementById(`roomTable${i}`);
+    const cols = [...document.querySelectorAll(`input[name='room${i}']:checked`)].map(x=>+x.value);
+
+    for(const col of cols){
+      for(let row=0; row<r.rows; row++){
+        if(idx < students.length && !filledTracker[i][row][col]){
+          const cell = table.rows[row].cells[col];
+          cell.innerText = `${students[idx++]} (${currentGroup})`;
+          cell.style.color = uploadColor;
+          filledTracker[i][row][col] = true;
+
+          roomGroupSummary[i][currentGroup] = (roomGroupSummary[i][currentGroup] || 0) + 1;
+          undoBatch.push({i,row,col,group:currentGroup});
+        }
+      }
+    }
+    updateSummary(i);
+  }
+
+  history.push(undoBatch);
+  alert("Filled Successfully!");
+}
+
+/* ---------------- SUMMARY ---------------- */
+function updateSummary(i){
+  const table = document.getElementById(`summaryTable${i}`);
+  if(!table) return;
+  table.innerHTML = "<tr><th>Group</th><th>Total</th><th>Present</th><th>Absent</th></tr>";
+  const data = roomGroupSummary[i] || {};
+  for(const grp in data){
+    table.innerHTML += `<tr><td>${grp}</td><td>${data[grp]}</td><td></td><td></td></tr>`;
+  }
+}
+
+/* ---------------- UNDO ---------------- */
+function undoLast(){
+  if(!history.length){ alert("Nothing to undo"); return; }
+  const last = history.pop();
+  last.forEach(o=>{
+    const table = document.getElementById(`roomTable${o.i}`);
+    if(table && table.rows[o.row] && table.rows[o.row].cells[o.col]){
+      table.rows[o.row].cells[o.col].innerText = "";
+    }
+    if(filledTracker[o.i]) filledTracker[o.i][o.row][o.col] = false;
+    if(roomGroupSummary[o.i] && roomGroupSummary[o.i][o.group]) {
+      roomGroupSummary[o.i][o.group]--;
+      if(roomGroupSummary[o.i][o.group] === 0) delete roomGroupSummary[o.i][o.group];
+    }
+  });
+  if(last[0]) updateSummary(last[0].i);
+}
+
+function exportExcel(){
+  const wb = XLSX.utils.book_new();
+  const roomGroupSummaryRows = [["Room","Group","Total Students"]];
+
+  rooms.forEach((r,i)=>{
+    const groupData = roomGroupSummary[i] || {};
+    for(const grp in groupData){
+      roomGroupSummaryRows.push([r.name, grp, groupData[grp]]);
+    }
+  });
+
+  const sheet = XLSX.utils.aoa_to_sheet(roomGroupSummaryRows);
+
+  /* ✅ Auto column width */
+  const colWidths = roomGroupSummaryRows[0].map((_, colIdx) => ({
+    wch: Math.max(...roomGroupSummaryRows.map(row => String(row[colIdx] || "").length)) + 3
+  }));
+  sheet["!cols"] = colWidths;
+
+  XLSX.utils.book_append_sheet(wb, sheet, "Room Group Summary");
+
+  /* ✅ Grand Total Sheet */
+  const grandTotals = {};
+  rooms.forEach((r,i)=>{
+    const groupData = roomGroupSummary[i] || {};
+    for(const grp in groupData){
+      grandTotals[grp] = (grandTotals[grp] || 0) + groupData[grp];
+    }
+  });
+
+  const grandRows = [["Group","Grand Total (All Rooms)"]];
+  for(const grp in grandTotals){
+    grandRows.push([grp, grandTotals[grp]]);
+  }
+
+  const grandSheet = XLSX.utils.aoa_to_sheet(grandRows);
+
+  /* ✅ Auto width for Grand sheet */
+  const grandWidths = grandRows[0].map((_, i) => ({
+    wch: Math.max(...grandRows.map(r => String(r[i] || "").length)) + 3
+  }));
+  grandSheet["!cols"] = grandWidths;
+
+  XLSX.utils.book_append_sheet(wb, grandSheet, "Grand Total Groupwise");
+
+  XLSX.writeFile(wb,"SeatingPlan_GroupWise_FullSummary.xlsx");
+}
+
+function exportPDF(){
+  const element = document.getElementById("seatingContainer");
+
+  const opt = {
+    margin: [8,8,8,8],   // top, left, bottom, right in mm
+    filename: "SeatingPlan.pdf",
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  };
+
+  html2pdf().set(opt).from(element).save();
+}
+
+</script>
+
+</body>
+</html>

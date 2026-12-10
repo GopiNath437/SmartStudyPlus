@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamic Marks Register</title>
+<style>
+body{font-family:Arial,sans-serif; background:#f4f6f8; margin:0; padding:0;}
+header{background:#004d99; color:white; padding:15px; display:flex; justify-content:space-between; align-items:center;}
+.help-btn{background:#fff; color:#004d99; border:none; padding:5px 10px; cursor:pointer; border-radius:5px;}
+.container{padding:20px;}
+input, select{padding:5px; margin:5px;}
+table{border-collapse:collapse; width:100%; margin-top:20px;}
+table, th, td{border:1px solid #999;}
+th, td{padding:8px; text-align:center;}
+button{padding:5px 10px; margin:5px; cursor:pointer;}
+.grade{font-weight:bold;}
+.report-section{margin-top:30px;}
+.report-section h3{color:#004d99;}
+.delete-btn{color:red; cursor:pointer; font-weight:bold;}
+</style>
+</head>
+<body>
+
+<header>
+  <span>📊 Dynamic Marks Register</span>
+  <button id="openManualBtn" class="help-btn">📘 User Manual</button>
+</header>
+
+<div class="container">
+  <!-- STEP 1: Basic Info -->
+  <div id="setupSection">
+    <label>College Name:</label><input id="collegeName"><br>
+    <label>Academic Year:</label><input id="academicYear"><br>
+    <label>Class Name:</label><input id="className"><br>
+    <button id="createTableBtn">Create Table</button>
+  </div>
+
+  <!-- STEP 2: Table Section -->
+  <div id="tableSection" style="display:none;">
+    <button id="addSubjectBtn">➕ Add Subject</button>
+    <table id="marksTable">
+      <thead id="tableHead">
+        <tr>
+          <th>S.No</th>
+          <th>Roll No</th>
+          <th>Name</th>
+          <!-- Subjects dynamically added -->
+          <th>Total</th>
+          <th>%</th>
+          <th>Grade</th>
+          <th>Delete</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    <button id="addRowBtn">Add Student</button>
+    <button id="generateReportBtn">Generate Report</button>
+    <button id="downloadExcelBtn">Download Excel</button>
+
+    <!-- Reports -->
+    <div class="report-section" id="reportSection" style="display:none;">
+      <h3>Subject-wise Toppers</h3>
+      <table id="subjectTopperTable"></table>
+      <h3>Overall Top 5 Students</h3>
+      <table id="overallTop5Table"></table>
+    </div>
+  </div>
+</div>
+
+<!-- USER MANUAL POPUP -->
+<div id="manualPopup" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); display:flex; justify-content:center; align-items:center; z-index:999;">
+  <div style="background:#fff; width:90%; max-width:900px; max-height:90%; overflow-y:auto; border-radius:10px; position:relative; padding:20px;">
+    <div style="position:sticky; top:0; background:#fff; padding-bottom:10px; border-bottom:1px solid #ccc;">
+      <h2 style="text-align:center; color:#2563eb;">📘 MARKS REGISTER – USER MANUAL</h2>
+      <button id="closeManualBtn" style="position:absolute; top:10px; right:10px; font-size:20px; background:none; border:none; cursor:pointer; color:red;">✖</button>
+    </div>
+    <div style="padding:15px;">
+      <h3>Instructions</h3>
+      <ul>
+        <li>Enter College, Year, Class first.</li>
+        <li>Click "Create Table" to start.</li>
+        <li>Add subjects by "Add Subject" button.</li>
+        <li>Enter Max Marks for each subject (validation applied).</li>
+        <li>Add students via table rows. S.No auto-added.</li>
+        <li>Percentage and Grade calculated automatically.</li>
+        <li>Generate reports and download Excel.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+
+<script>
+let subjects = [];
+let maxMarks = [];
+const tableHead = document.getElementById("tableHead");
+const tableBody = document.getElementById("tableBody");
+
+// Open/Close manual
+document.getElementById("openManualBtn").onclick = () => { document.getElementById("manualPopup").style.display="flex"; };
+document.getElementById("closeManualBtn").onclick = () => { document.getElementById("manualPopup").style.display="none"; };
+
+// Create Table
+document.getElementById("createTableBtn").onclick = () => {
+  if(!document.getElementById("collegeName").value || !document.getElementById("academicYear").value || !document.getElementById("className").value){
+    alert("Please fill all fields!");
+    return;
+  }
+  document.getElementById("setupSection").style.display = "none";
+  document.getElementById("tableSection").style.display = "block";
+};
+
+// Add Subject
+document.getElementById("addSubjectBtn").onclick = () => {
+  let subName = prompt("Enter Subject Title:");
+  if(!subName) return;
+  let max = prompt("Enter Max Marks for " + subName + ":");
+  max = Number(max);
+  if(isNaN(max) || max<=0){ alert("Invalid Max Marks"); return; }
+  subjects.push(subName);
+  maxMarks.push(max);
+
+  // Insert subject header before Total
+  const th = document.createElement("th");
+  th.innerText = `${subName} (${max})`;
+  const totalIndex = tableHead.rows[0].cells.length - 4; // adjust for Total, %, Grade, Delete
+  tableHead.rows[0].insertBefore(th, tableHead.rows[0].cells[totalIndex]);
+
+  // Add input cells to existing rows
+  Array.from(tableBody.rows).forEach((row) => {
+    const td = document.createElement("td");
+    td.className = "subjectCell";
+    td.innerHTML = `<input type="number" data-max="${max}" oninput="calc(this)">`;
+    row.insertBefore(td, row.cells[totalIndex]);
+  });
+};
+
+// Add Student Row
+document.getElementById("addRowBtn").onclick = () => {
+  const tr = document.createElement("tr");
+  const sno = tableBody.rows.length + 1;
+  tr.innerHTML = `<td>${sno}</td>
+    <td><input></td>
+    <td><input></td>`;
+  subjects.forEach((s, i)=>{
+    const td = document.createElement("td");
+    td.className="subjectCell";
+    td.innerHTML=`<input type="number" data-max="${maxMarks[i]}" oninput="calc(this)">`;
+    tr.appendChild(td);
+  });
+  // Total, %, Grade, Delete
+  const tdTotal = document.createElement("td"); tdTotal.className="total"; tdTotal.innerText="0"; tr.appendChild(tdTotal);
+  const tdPer = document.createElement("td"); tdPer.className="per"; tdPer.innerText="0"; tr.appendChild(tdPer);
+  const tdGrade = document.createElement("td"); tdGrade.className="grade"; tdGrade.innerText="-"; tr.appendChild(tdGrade);
+  const tdDelete = document.createElement("td");
+  tdDelete.innerHTML = `<span class="delete-btn" onclick="deleteRow(this)">❌</span>`;
+  tr.appendChild(tdDelete);
+
+  tableBody.appendChild(tr);
+};
+
+// Delete Row
+function deleteRow(el){
+  const tr = el.closest("tr");
+  tr.remove();
+  updateSNo();
+}
+
+// Update S.No
+function updateSNo(){
+  Array.from(tableBody.rows).forEach((row,i)=>{
+    row.cells[0].innerText = i+1;
+  });
+}
+
+// Calc function
+function calc(inp){
+  const row = inp.closest("tr");
+  const subjectInputs = row.querySelectorAll(".subjectCell input");
+  let total = 0, max = 0;
+  subjectInputs.forEach((n)=>{
+    let maxVal = Number(n.dataset.max);
+    let v = Number(n.value)||0;
+    if(v>maxVal){ alert("❌ Max allowed "+maxVal); n.value=""; v=0; }
+    total += v; max += maxVal;
+  });
+  row.querySelector(".total").innerText = total;
+  let p = max? (total/max*100):0;
+  row.querySelector(".per").innerText = p.toFixed(2);
+  row.querySelector(".grade").innerText = p>=90?"A+":p>=80?"A":p>=70?"B":p>=60?"C":p>=50?"D":"F";
+}
+
+// Generate Reports
+document.getElementById("generateReportBtn").onclick = () => {
+  const subjectTopperTable = document.getElementById("subjectTopperTable");
+  const overallTop5Table = document.getElementById("overallTop5Table");
+  subjectTopperTable.innerHTML = "";
+  overallTop5Table.innerHTML = "";
+
+  // Subject-wise topper
+  subjectTopperTable.innerHTML = "<tr><th>Subject</th><th>Max Marks</th><th>Topper(s) - Name (Roll No)</th><th>Marks</th></tr>";
+  subjects.forEach((sub,i)=>{
+    let maxScore = 0;
+    let toppers = [];
+    [...tableBody.rows].forEach(r=>{
+      const val = Number(r.cells[3+i].querySelector("input")?.value||0);
+      const name = r.cells[2].querySelector("input")?.value || "";
+      const roll = r.cells[1].querySelector("input")?.value || "";
+      if(val>maxScore){ maxScore=val; toppers=[`${name} (${roll})`]; }
+      else if(val===maxScore){ toppers.push(`${name} (${roll})`); }
+    });
+    subjectTopperTable.innerHTML += `<tr><td>${sub}</td><td>${maxMarks[i]}</td><td>${toppers.join(", ")}</td><td>${maxScore}</td></tr>`;
+  });
+
+  // Overall Top 5
+  let students = [];
+  [...tableBody.rows].forEach(r=>{
+    const name = r.cells[2].querySelector("input")?.value || "";
+    const roll = r.cells[1].querySelector("input")?.value || "";
+    const total = Number(r.querySelector(".total").innerText) || 0;
+    students.push({name, roll, total});
+  });
+  students.sort((a,b)=>b.total-a.total);
+  overallTop5Table.innerHTML = "<tr><th>Rank</th><th>Name</th><th>Roll No</th><th>Total</th></tr>";
+  students.slice(0,5).forEach((s,i)=>{
+    overallTop5Table.innerHTML += `<tr><td>${i+1}</td><td>${s.name}</td><td>${s.roll}</td><td>${s.total}</td></tr>`;
+  
+  });
+  document.getElementById("reportSection").style.display="block";
+};
+
+// Download Excel
+document.getElementById("downloadExcelBtn").onclick = async () => {
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet("Marks");
+
+    const college = document.getElementById("collegeName")?.value || "";
+    const year = document.getElementById("academicYear")?.value || "";
+    const cls = document.getElementById("className")?.value || "";
+
+    // Top rows
+    [college, year, cls].forEach((v,i)=>{
+      const r = sheet.addRow([i===0?`College Name: ${v}`:i===1?`Academic Year: ${v}`:`Class: ${v}`]);
+      r.font = {bold:true};
+      r.alignment = {horizontal:'left'};
+    });
+    sheet.addRow([]);
+
+    // Header
+    const headerRow = ["S.No","Roll No","Name",...subjects,"Total","%","Grade"];
+    const row1 = sheet.addRow(headerRow);
+    row1.eachCell((cell)=>{
+      cell.font={bold:true};
+      cell.alignment={horizontal:'center'};
+      cell.border={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}};
+    });
+
+    // Data
+    [...tableBody.rows].forEach(r=>{
+      const rowData=[];
+      for(let c=0;c<r.cells.length-1;c++){ // ignore Delete column
+        const val=r.cells[c].querySelector("input")?.value || r.cells[c].innerText;
+        rowData.push(val);
+      }
+      const row = sheet.addRow(rowData);
+      row.eachCell((cell)=>{
+        cell.alignment={horizontal:'center'};
+        cell.border={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}};
+      });
+    });
+
+    // Subject-wise topper sheet
+    const subSheet = workbook.addWorksheet("Subject Toppers");
+    subSheet.addRow(["Subject","Max Marks","Topper(s) - Name (Roll No)","Marks"]);
+    subjects.forEach((sub,i)=>{
+      let maxScore = 0;
+      let toppers = [];
+      [...tableBody.rows].forEach(r=>{
+        const val = Number(r.cells[3+i].querySelector("input")?.value||0);
+        const name = r.cells[2].querySelector("input")?.value || "";
+        const roll = r.cells[1].querySelector("input")?.value || "";
+        if(val>maxScore){ maxScore=val; toppers=[`${name} (${roll})`]; }
+        else if(val===maxScore){ toppers.push(`${name} (${roll})`); }
+      });
+      subSheet.addRow([sub,maxMarks[i],toppers.join(", "),maxScore]);
+    });
+
+    // Overall Top 5 sheet
+    const topSheet = workbook.addWorksheet("Overall Top 5");
+    topSheet.addRow(["Rank","Name","Roll No","Total"]);
+    let students = [];
+    [...tableBody.rows].forEach(r=>{
+      const name = r.cells[2].querySelector("input")?.value || "";
+      const roll = r.cells[1].querySelector("input")?.value || "";
+      const total = Number(r.querySelector(".total").innerText) || 0;
+      students.push({name,roll,total});
+    });
+    students.sort((a,b)=>b.total-a.total);
+    students.slice(0,5).forEach((s,i)=>{
+      topSheet.addRow([i+1,s.name,s.roll,s.total]);
+    });
+
+    // Auto width
+    workbook.eachSheet(sheet=>{
+      sheet.columns.forEach(c=>{
+        let maxLen=10;
+        c.eachCell({includeEmpty:true},cell=>{
+          const l = cell.value ? cell.value.toString().length:0;
+          if(l>maxLen) maxLen=l;
+        });
+        c.width = maxLen+2;
+      });
+    });
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    saveAs(new Blob([buffer], {type:"application/octet-stream"}), "MarksRegister.xlsx");
+};
+</script>
+</body>
+</html>

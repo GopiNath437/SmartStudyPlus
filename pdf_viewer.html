@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Ultra PDF Viewer (Fit Screen)</title>
+
+  <!-- PDF.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      background: #0f172a;
+      font-family: Arial;
+      color: white;
+      user-select: none;
+    }
+
+    /* 🔷 HEADER */
+    #toolbar {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: #1e293b;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      z-index: 1000;
+    }
+
+    button {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      background: #334155;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #475569;
+    }
+
+    /* PAGE INFO */
+    #pageInfo {
+      position: fixed;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(0,0,0,0.6);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+    }
+
+    /* VIEWER */
+    #viewer {
+      margin-top: 70px;
+      padding: 10px;
+      max-width: 100%;
+    }
+
+    .page {
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    canvas {
+      display: block;
+      margin: auto;
+      border-radius: 6px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      transform-origin: top center;
+      transition: transform 0.2s;
+    }
+
+    /* LOADING SKELETON */
+    .skeleton {
+      height: 400px;
+      background: linear-gradient(90deg,#1e293b,#334155,#1e293b);
+      animation: loading 1.2s infinite;
+      border-radius: 6px;
+    }
+
+    @keyframes loading {
+      0% { background-position: -200px; }
+      100% { background-position: 200px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- 🔷 TOOLBAR -->
+<div id="toolbar">
+  <button onclick="zoomOut()">➖</button>
+  <button onclick="zoomIn()">➕</button>
+  <button onclick="fakePrint()">🖨</button>
+  <button onclick="fakeDownload()">⬇</button>
+</div>
+
+<!-- 📄 VIEW -->
+<div id="viewer"></div>
+<div id="pageInfo">Page 1</div>
+
+<script>
+const urlParams = new URLSearchParams(window.location.search);
+let file = urlParams.get("file");
+
+if (!file) {
+  alert("No PDF file");
+  throw new Error("No file");
+}
+
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+let pdfDoc = null;
+let scale = 1;
+let renderedPages = new Set();
+
+const viewer = document.getElementById("viewer");
+const pageInfo = document.getElementById("pageInfo");
+
+// LOAD PDF
+pdfjsLib.getDocument(file).promise.then(pdf => {
+  pdfDoc = pdf;
+
+  for (let i = 1; i <= pdf.numPages; i++) {
+    createPageContainer(i);
+  }
+
+  observePages();
+});
+
+// CREATE PAGE PLACEHOLDER
+function createPageContainer(num) {
+  const div = document.createElement("div");
+  div.className = "page";
+  div.id = "page-" + num;
+
+  const skeleton = document.createElement("div");
+  skeleton.className = "skeleton";
+
+  div.appendChild(skeleton);
+  viewer.appendChild(div);
+}
+
+// LAZY LOAD
+function observePages() {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      const pageNum = parseInt(entry.target.id.split("-")[1]);
+
+      if (entry.isIntersecting && !renderedPages.has(pageNum)) {
+        renderPage(pageNum);
+        renderedPages.add(pageNum);
+      }
+    });
+  }, { rootMargin: "200px" });
+
+  document.querySelectorAll(".page").forEach(page => {
+    observer.observe(page);
+  });
+}
+
+// 🔥 RENDER PAGE (FIT WIDTH + SHARP)
+function renderPage(num) {
+  pdfDoc.getPage(num).then(page => {
+
+    const container = document.getElementById("page-" + num);
+    container.innerHTML = "";
+
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+
+    const containerWidth = viewer.clientWidth;
+
+    const viewport = page.getViewport({ scale: 1 });
+
+    // 🔥 FIT WIDTH
+    const fitScale = containerWidth / viewport.width;
+
+    const finalScale = fitScale * scale;
+
+    const scaledViewport = page.getViewport({ scale: finalScale });
+
+    // 🔥 HIGH DPI
+    const outputScale = window.devicePixelRatio || 1;
+
+    canvas.width = scaledViewport.width * outputScale;
+    canvas.height = scaledViewport.height * outputScale;
+
+    canvas.style.width = scaledViewport.width + "px";
+    canvas.style.height = scaledViewport.height + "px";
+
+    ctx.setTransform(outputScale, 0, 0, outputScale, 0, 0);
+
+    container.appendChild(canvas);
+
+    page.render({
+      canvasContext: ctx,
+      viewport: scaledViewport
+    });
+  });
+}
+
+// ZOOM
+function zoomIn() {
+  if (scale < 3) {
+    scale += 0.2;
+    reloadPages();
+  }
+}
+
+function zoomOut() {
+  if (scale > 0.5) {
+    scale -= 0.2;
+    reloadPages();
+  }
+}
+
+// RELOAD PAGES (FOR FIT RECALCULATION)
+function reloadPages() {
+  renderedPages.clear();
+  viewer.innerHTML = "";
+
+  for (let i = 1; i <= pdfDoc.numPages; i++) {
+    createPageContainer(i);
+  }
+
+  observePages();
+}
+
+// WINDOW RESIZE FIX
+window.addEventListener("resize", () => {
+  reloadPages();
+});
+
+// PAGE NUMBER TRACK
+window.addEventListener("scroll", () => {
+  let current = 1;
+
+  document.querySelectorAll(".page").forEach(page => {
+    const rect = page.getBoundingClientRect();
+    if (rect.top < window.innerHeight / 2) {
+      current = parseInt(page.id.split("-")[1]);
+    }
+  });
+
+  pageInfo.innerText = "Page " + current;
+});
+
+// FAKE ACTIONS
+function fakePrint() {
+  alert("⚠️ Print disabled");
+}
+
+function fakeDownload() {
+  alert("⚠️ Download disabled");
+}
+
+// SECURITY
+document.addEventListener("contextmenu", e => e.preventDefault());
+document.addEventListener("selectstart", e => e.preventDefault());
+
+document.addEventListener("keydown", function(e){
+  if (e.ctrlKey && ["c","p","s","u"].includes(e.key.toLowerCase())) {
+    alert("⚠️ Blocked!");
+    e.preventDefault();
+  }
+  if (e.key === "F12") e.preventDefault();
+});
+</script>
+
+</body>
+</html>

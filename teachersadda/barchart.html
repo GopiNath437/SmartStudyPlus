@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dynamic Bar Chart</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+    body { font-family: Arial, sans-serif; padding: 30px; background: #f5f5f5; }
+    h2 { text-align: center; }
+    .input-box { text-align: center; margin-bottom: 20px; }
+    input { width: 350px; padding: 10px; font-size: 16px; margin-bottom: 10px; }
+    button { padding: 10px 15px; font-size: 16px; cursor: pointer; margin-top: 5px; }
+    canvas { display: block; margin: 20px auto; background: white; border: 1px solid #ddd; padding: 10px; }
+
+    /* User Manual Styles */
+    #manualBtn {
+        position: fixed; top: 20px; right: 20px;
+        background: #2563eb; color: #fff; padding: 10px 16px;
+        border-radius: 6px; cursor: pointer; z-index: 9999;
+    }
+    #manualModal {
+        display: none;
+        position: fixed;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        background: #fff;
+        border-radius: 10px;
+        padding: 20px;
+        width: 550px;
+        max-width: 90%;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+        z-index: 9999;
+        overflow-y: auto;
+        max-height: 80%;
+    }
+    #manualModal h2 { text-align: center; color: #2563eb; margin-bottom: 10px; }
+    #manualModal p { line-height: 1.6; margin-bottom: 10px; }
+    #manualModal button { display: block; margin: 20px auto 0; background: #2563eb; color: white; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<h2 id="chartTitle"> Bar Chart - Multiple Values per Bar</h2>
+
+<!-- User Manual -->
+<button id="manualBtn">📘 User Manual</button>
+<div id="manualModal">
+    <h2>User Manual</h2>
+    <p style="color:blue;">
+        <b>ENGLISH:</b><br>
+        1. Enter bar names separated by commas in the first input (e.g.,  2022-23,2023-24,2024-25).<br>
+        2. Enter value labels separated by commas in the second input (e.g.,Appeared, Passed, Fail).<br>
+        3. Enter chart title in the third input.<br>
+        4. Enter data for each bar separated by ";" and values by commas (e.g., 10,20 ; 30,40 ; 50,60).<br>
+        5. Click "Generate Chart" to display the chart.<br>
+        6. Click "Download as PDF" to save the chart as a PDF file.<br>
+        7. You can enter different numbers of values per bar; missing values will default to 0.<br>
+        8. The chart automatically updates and colors each dataset differently.
+    </p>
+    <p style="color:#7C2D12;">
+        <b>తెలుగు:</b><br>
+        1. మొదటి ఇన్పుట్ లో బార్ నేమ్స్ ను కామాతో వేరుచేసి నమోదు చేయండి (ఉదా: 2022-23,2023-24,2024-25).<br>
+        2. రెండవ ఇన్పుట్ లో వాల్యూ లేబల్స్ ను కామాతో వేరుచేసి నమోదు చేయండి (ఉదా:  Appeared, Passed, Fail).<br>
+        3. చార్ట్ టైటిల్ ను మూడవ ఇన్పుట్ లో నమోదు చేయండి.<br>
+        4. ప్రతి బార్ కి డేటాను <strong>" ; "</strong> తో వేరు చేసి, వాల్యూస్ ను కామాతో వేరుచేసి నమోదు చేయండి (ఉదా:10,20,40 ;30,40,67 ;50,60,45).<br>
+        5. "Generate Chart" క్లిక్ చేసి చార్ట్ ని ప్రదర్శించండి.<br>
+        6. "Download as PDF" క్లిక్ చేసి చార్ట్ PDF గా సేవ్ చేయండి.<br>
+        7. ప్రతి బార్ కి వేర్వేరు సంఖ్యలో వాల్యూస్ ఇవ్వవచ్చు; లేని విలువలు 0 గా వస్తాయి.<br>
+        8. చార్ట్ ఆటోమేటిక్ గా అప్డేట్ అవుతుంది మరియు ప్రతి dataset కి వేరు రంగులు ఉంటాయి.
+    </p>
+    <button onclick="closeManual()">Close</button>
+</div>
+
+<div class="input-box">
+    <input type="text" id="barLabelsInput" placeholder="Enter bar names (e.g., 2022-23,2023-24,2024-25)"><br>
+    <input type="text" id="valueLabelsInput" placeholder="Enter value labels (e.g., Appeared, Passed, Fail)"><br>
+    <input type="text" id="titleInput" placeholder="Enter chart title"><br>
+    <input type="text" id="dataInput" placeholder="Enter bar values (e.g., 10,20,40 ;30,40,67 ;50,60,45)"><br>
+    <button onclick="updateChart()">Generate Chart</button><br>
+    <button onclick="downloadPDF()">Download as PDF</button>
+</div>
+
+<canvas id="myChart" width="700" height="400"></canvas>
+
+<script>
+    // User Manual Open/Close
+    const manualBtn = document.getElementById("manualBtn");
+    const manualModal = document.getElementById("manualModal");
+    manualBtn.onclick = () => manualModal.style.display = "block";
+    function closeManual(){ manualModal.style.display = "none"; }
+
+    let chart;
+
+    function updateChart() {
+        const input = document.getElementById("dataInput").value;
+        const groups = input.split(";").map(group =>
+            group.split(",").map(v => Number(v.trim())).filter(v => !isNaN(v))
+        );
+
+        const maxLen = Math.max(...groups.map(g => g.length));
+
+        const customLabelsInput = document.getElementById("valueLabelsInput").value;
+        let datasetLabels = customLabelsInput
+            ? customLabelsInput.split(',').map(v => v.trim())
+            : Array.from({ length: maxLen }, (_, i) => `Value ${i + 1}`);
+
+        const datasets = datasetLabels.map((label, index) => ({
+            label: label,
+            data: groups.map(g => g[index] ?? 0),
+            backgroundColor: `hsl(${index * 50}, 70%, 60%)`
+        }));
+
+        const barNamesInput = document.getElementById("barLabelsInput").value;
+        const labels = barNamesInput
+            ? barNamesInput.split(',').map(v => v.trim())
+            : groups.map((_, i) => `Bar ${i + 1}`);
+
+        const chartTitle = document.getElementById("titleInput").value || "Dynamic Bar Chart";
+
+        if (chart) chart.destroy();
+        const ctx = document.getElementById("myChart").getContext("2d");
+
+        chart = new Chart(ctx, {
+            type: "bar",
+            data: { labels: labels, datasets: datasets },
+            plugins: [ChartDataLabels],
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: "bottom" },
+                    title: {
+                        display: true,
+                        text: chartTitle,
+                        font: { size: 20, weight: "bold" }
+                    },
+                    datalabels: {
+                        anchor: "end",
+                        align: "top",
+                        font: { weight: "bold" },
+                        color: "#000"
+                    }
+                },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    }
+
+    function downloadPDF() {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF();
+        const canvas = document.getElementById("myChart");
+        const imgData = canvas.toDataURL("image/png");
+        pdf.addImage(imgData, "PNG", 10, 10, 180, 100);
+        pdf.save("chart.pdf");
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Resume Builder</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+<style>
+  body { font-family: Times New Roman, sans-serif; background: #eef4fb; padding: 20px; }
+  .container { background: #fff; border-radius: 10px; padding: 30px; width: 85%; margin: auto; box-shadow: 0 0 15px rgba(0,0,0,0.1); border: 4px solid #004aad; }
+
+  h1 { text-align: center; font-size: 30px; color: #004aad; text-transform: uppercase; letter-spacing: 1px; }
+  h3 { color: #004aad; font-size: 20px; border-bottom: 2px solid #004aad; padding-bottom: 4px; margin-top: 25px; }
+
+  label { font-weight: bold; color: #004aad; display: block; margin-top: 10px; font-size: 14px; }
+  input, textarea, select { width: 100%; padding: 8px; margin-top: 6px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; }
+  input[type="radio"], input[type="checkbox"] { width: auto; margin-right: 10px; }
+
+  button { background: #004aad; color: white; padding: 10px 25px; border: none; border-radius: 8px; margin-top: 20px; cursor: pointer; font-size: 15px; }
+  button:hover { background: #003680; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; border: 2px solid #004aad; }
+  th { background-color: #004aad; color: white; padding: 8px; font-size: 15px; }
+  td { padding: 8px; font-size: 14px; text-align: center; border: 1px solid black; }
+  tr:not(:last-child) td { border-bottom: 1px solid #ddd; }
+
+  .header-section { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .profile-pic { width: 100px; height: 100px; border-radius: 50%; border: 2px solid #004aad; object-fit: cover; display: none; }
+  .info { text-align: right; width: 60%; }
+
+  /* Modal popup styles */
+  .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); }
+  .modal-content { background-color: #fefefe; margin: 10% auto; padding: 20px; border: 2px solid #004aad; width: 60%; border-radius: 10px; }
+  .close { color: #004aad; float: right; font-size: 24px; font-weight: bold; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>RESUME</h1>
+
+  <div class="header-section">
+    <div>
+      <img id="photoPreview" class="profile-pic" alt="Profile Photo">
+      <input type="file" id="photoInput" accept="image/*" onchange="previewPhoto()">
+    </div>
+    <div class="info">
+      <label>Name:</label><input id="name" type="text" placeholder="Full Name">
+      <label>Email:</label><input id="email" type="email" placeholder="example@gmail.com">
+      <label>Mobile:</label><input id="mobile" type="text" placeholder="9876543210">
+    </div>
+  </div>
+
+  <h3>Career Objective</h3>
+ <label>
+  <input type="radio" name="objective" value="To obtain a responsible position in a reputed organization where I can effectively utilize my skills and knowledge. I aim to contribute to the growth of the company while continuously improving my abilities. I am eager to learn new technologies and adapt to challenging environments. My goal is to achieve both personal and organizational success through dedication and hard work.">
+  To obtain a responsible position in a reputed organization where I can effectively utilize my skills and knowledge. I aim to contribute to the growth of the company while continuously improving my abilities. I am eager to learn new technologies and adapt to challenging environments. My goal is to achieve both personal and organizational success through dedication and hard work.
+</label>
+
+<br>
+
+<label>
+  <input type="radio" name="objective" value="I seek a challenging position in a dynamic organization that encourages innovation and growth. I want to apply my technical and analytical skills to solve real-world problems. I am committed to continuous learning and professional development. I strive to make meaningful contributions to the organization’s success.">
+  I seek a challenging position in a dynamic organization that encourages innovation and growth. I want to apply my technical and analytical skills to solve real-world problems. I am committed to continuous learning and professional development. I strive to make meaningful contributions to the organization’s success.
+</label>
+
+<br>
+
+<label>
+  <input type="radio" name="objective" value="To build a successful career in a reputed organization that offers opportunities for learning and advancement. I am motivated to enhance my skills and gain practical experience in my field. I am ready to take on new challenges and work efficiently as part of a team. My aim is to contribute positively to the organization while growing professionally.">
+  To build a successful career in a reputed organization that offers opportunities for learning and advancement. I am motivated to enhance my skills and gain practical experience in my field. I am ready to take on new challenges and work efficiently as part of a team. My aim is to contribute positively to the organization while growing professionally.
+</label>
+  <h3>Educational Details</h3>
+  <table border="1">
+    <tr>
+      <th>S.No</th>
+      <th>Course</th>
+      <th>College / Institute Name</th>
+      <th>Board / University</th>
+      <th>Year of Passing</th>
+      <th>Percentage / Grade</th>
+    </tr>
+    <tr>
+      <td>1</td><td><input id="course1" value="Graduation (B.Sc/B.Tech)"></td><td><input id="inst1"></td><td><input id="board1"></td><td><input id="year1"></td><td><input id="grade1"></td>
+    </tr>
+    <tr>
+      <td>2</td><td><input id="course2" value="Intermediate / 12th"></td><td><input id="inst2"></td><td><input id="board2"></td><td><input id="year2"></td><td><input id="grade2"></td>
+    </tr>
+    <tr>
+      <td>3</td><td><input id="course3" value="SSC / 10th"></td><td><input id="inst3"></td><td><input id="board3"></td><td><input id="year3"></td><td><input id="grade3"></td>
+    </tr>
+  </table>
+
+  <h3>Technical Skills</h3>
+  <label><input type="checkbox" class="skill" value="Strong verbal and written communication skills with professional etiquette.">Strong verbal and written communication skills with professional etiquette.</label>
+
+<label><input type="checkbox" class="skill" value="Proficient in MS Office tools including Word, Excel, and PowerPoint for documentation and reporting.">Proficient in MS Office tools including Word, Excel, and PowerPoint for documentation and reporting.</label>
+
+<label><input type="checkbox" class="skill" value="Ability to analyze problems and develop effective solutions in a timely manner.">Ability to analyze problems and develop effective solutions in a timely manner.</label>
+
+<label><input type="checkbox" class="skill" value="Strong organizational and time management skills with attention to detail.">Strong organizational and time management skills with attention to detail.</label>
+
+<label><input type="checkbox" class="skill" value="Adaptable to new technologies and capable of learning quickly in dynamic environments.">Adaptable to new technologies and capable of learning quickly in dynamic environments.</label>
+
+<label><input type="checkbox" class="skill" value="Effective team player with the ability to collaborate across diverse groups.">Effective team player with the ability to collaborate across diverse groups.</label>
+
+<label><input type="checkbox" class="skill" value="Basic understanding of business processes and professional workplace behavior.">Basic understanding of business processes and professional workplace behavior.</label>
+
+<label><input type="checkbox" class="skill" value="Strong interpersonal skills with the ability to build positive relationships.">Strong interpersonal skills with the ability to build positive relationships.</label>
+
+<label><input type="checkbox" class="skill" value="Self-motivated with a proactive approach to tasks and responsibilities.">Self-motivated with a proactive approach to tasks and responsibilities.</label>
+
+<label><input type="checkbox" class="skill" value="Ability to work under pressure and meet deadlines efficiently.">Ability to work under pressure and meet deadlines efficiently.</label>
+
+<label><input type="checkbox" class="skill" value="Basic knowledge of data handling, documentation, and reporting practices.">Basic knowledge of data handling, documentation, and reporting practices.</label>
+
+<label><input type="checkbox" class="skill" value="Commitment to continuous learning and professional development.">Commitment to continuous learning and professional development.</label>
+
+
+  <h3>Strengths</h3>
+ <label><input type="checkbox" class="strength" value="Strong communication skills with the ability to convey ideas clearly and effectively.">Strong communication skills with the ability to convey ideas clearly and effectively.</label>
+
+<label><input type="checkbox" class="strength" value="Quick learner with the ability to adapt to new environments and technologies.">Quick learner with the ability to adapt to new environments and technologies.</label>
+
+<label><input type="checkbox" class="strength" value="Self-motivated and goal-oriented with a positive attitude.">Self-motivated and goal-oriented with a positive attitude.</label>
+
+<label><input type="checkbox" class="strength" value="Strong problem-solving and analytical thinking abilities.">Strong problem-solving and analytical thinking abilities.</label>
+
+<label><input type="checkbox" class="strength" value="Ability to work effectively both independently and as part of a team.">Ability to work effectively both independently and as part of a team.</label>
+
+<label><input type="checkbox" class="strength" value="Good time management and ability to prioritize tasks efficiently.">Good time management and ability to prioritize tasks efficiently.</label>
+
+<label><input type="checkbox" class="strength" value="Highly organized with strong attention to detail and accuracy.">Highly organized with strong attention to detail and accuracy.</label>
+
+<label><input type="checkbox" class="strength" value="Strong interpersonal skills and ability to build professional relationships.">Strong interpersonal skills and ability to build professional relationships.</label>
+
+<label><input type="checkbox" class="strength" value="Willingness to take initiative and accept new challenges.">Willingness to take initiative and accept new challenges.</label>
+
+<label><input type="checkbox" class="strength" value="Ability to work under pressure and meet deadlines consistently.">Ability to work under pressure and meet deadlines consistently.</label>
+
+  <h3>Weaknesses</h3>
+ <label><input type="checkbox" class="weakness" value="Sometimes I focus too much on details, which may affect time management, but I am improving by setting priorities.">Sometimes I focus too much on details, which may affect time management, but I am improving by setting priorities.</label>
+
+<label><input type="checkbox" class="weakness" value="I tend to take on multiple tasks at once, but I am learning to manage workload more effectively.">I tend to take on multiple tasks at once, but I am learning to manage workload more effectively.</label>
+
+<label><input type="checkbox" class="weakness" value="Initially hesitant to ask questions, but I am actively improving my communication skills.">Initially hesitant to ask questions, but I am actively improving my communication skills.</label>
+
+<label><input type="checkbox" class="weakness" value="Limited practical experience as a fresher, but I am eager to learn and gain hands-on exposure.">Limited practical experience as a fresher, but I am eager to learn and gain hands-on exposure.</label>
+
+<label><input type="checkbox" class="weakness" value="Sometimes I spend extra time ensuring perfection, but I am learning to balance quality and deadlines.">Sometimes I spend extra time ensuring perfection, but I am learning to balance quality and deadlines.</label>
+
+<label><input type="checkbox" class="weakness" value="I can be overly self-critical, but it helps me improve my performance continuously.">I can be overly self-critical, but it helps me improve my performance continuously.</label>
+
+<label><input type="checkbox" class="weakness" value="Public speaking confidence is developing, and I am working on improving it through practice.">Public speaking confidence is developing, and I am working on improving it through practice.</label>
+
+<label><input type="checkbox" class="weakness" value="Sometimes I find it hard to delegate tasks, but I am learning the importance of teamwork.">Sometimes I find it hard to delegate tasks, but I am learning the importance of teamwork.</label>
+
+<label><input type="checkbox" class="weakness" value="I may take time to adapt initially, but I quickly become comfortable and productive.">I may take time to adapt initially, but I quickly become comfortable and productive.</label>
+
+<label><input type="checkbox" class="weakness" value="I focus strongly on my work, which can sometimes lead to less social interaction, but I am improving my balance.">I focus strongly on my work, which can sometimes lead to less social interaction, but I am improving my balance.</label>
+  <h3>Hobbies</h3>
+
+
+<label><input type="checkbox" class="hobby" value="Reading books and articles to enhance knowledge and personal growth.">Reading books and articles to enhance knowledge and personal growth.</label>
+
+<label><input type="checkbox" class="hobby" value="Browsing the internet to learn new technologies and trends.">Browsing the internet to learn new technologies and trends.</label>
+
+<label><input type="checkbox" class="hobby" value="Participating in team activities and collaborative projects.">Participating in team activities and collaborative projects.</label>
+
+<label><input type="checkbox" class="hobby" value="Listening to music for relaxation and focus.">Listening to music for relaxation and focus.</label>
+
+<label><input type="checkbox" class="hobby" value="Watching educational videos and online tutorials.">Watching educational videos and online tutorials.</label>
+
+<label><input type="checkbox" class="hobby" value="Playing indoor and outdoor games to maintain physical fitness.">Playing indoor and outdoor games to maintain physical fitness.</label>
+
+<label><input type="checkbox" class="hobby" value="Practicing problem-solving through puzzles and logical games.">Practicing problem-solving through puzzles and logical games.</label>
+
+<label><input type="checkbox" class="hobby" value="Exploring new software tools and applications.">Exploring new software tools and applications.</label>
+
+<label><input type="checkbox" class="hobby" value="Writing notes or maintaining a personal journal.">Writing notes or maintaining a personal journal.</label>
+
+<label><input type="checkbox" class="hobby" value="Engaging in social activities and volunteering.">Engaging in social activities and volunteering.</label>
+
+  <h3>Personal Details</h3>
+  <label>Father's Name:</label><input id="fathername" type="text">
+  <label>Mother's Name:</label><input id="mothername" type="text">
+  <label>Date of Birth:</label><input id="dob" type="date">
+  <label>Marital Status:</label>
+  <select id="marital"><option>Unmarried</option><option>Married</option></select>
+
+  <label>Address (Village/Town):</label><input id="address" type="text">
+  <label>District:</label><input id="district" type="text">
+  <label>State:</label><input id="state" type="text">
+  <label>Pincode:</label><input id="pincode" type="text">
+<h3>Languages Known</h3>
+
+<label><input type="checkbox" class="language" value="English">English</label>
+<label><input type="checkbox" class="language" value="Telugu">Telugu</label>
+<label><input type="checkbox" class="language" value="Hindi">Hindi</label>
+
+  <h3>Declaration</h3>
+  <p style="font-size:15px;">I hereby declare that all the information provided above is true to the best of my knowledge and belief. I bear the responsibility for the correctness of the above-mentioned particulars.</p>
+
+
+ <button onclick="generatePDF()">Download Resume (PDF)</button>
+  <button onclick="openManual()">User Manual</button>
+</div>
+
+<!-- User Manual Modal -->
+<div id="manualModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeManual()">&times;</span>
+    <h2>User Manual</h2>
+    <p><strong>1. Upload Photo:</strong> Click 'Choose File' to upload your profile photo.</p>
+    <p><strong>2. Fill Details:</strong> Complete all the fields including personal, education, skills, strengths, weaknesses, and hobbies.</p>
+    <p><strong>3. Career Objective:</strong> Select one objective radio button.</p>
+    <p><strong>4. Download PDF:</strong> Click 'Download Resume (PDF)' to generate your resume with all details and signature at bottom.</p>
+  </div>
+</div>
+
+</div>
+
+<script>
+let photoData = "";
+
+function previewPhoto() {
+    const file = document.getElementById('photoInput').files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e){
+        photoData = e.target.result;
+        const img = document.getElementById('photoPreview');
+        img.src = photoData;
+        img.style.display = "block";
+    }
+    reader.readAsDataURL(file);
+}
+
+function getCheckedValues(cls){
+    return [...document.querySelectorAll('.'+cls+':checked')].map(cb=>cb.value);
+}
+
+function generatePDF(){
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('p','mm','a4');
+    const pageHeight = 297;
+    const margin = 15;
+    let y = margin;
+    const contentWidth = 180;
+
+    function checkPageBreak(needed){
+        if(y + needed > pageHeight - 30){ 
+            doc.addPage();
+            y = margin;
+        }
+    }
+
+    doc.setFont("times","normal");
+    doc.setFontSize(12);
+
+    // Header
+    doc.setFont("times","bold");
+    doc.setFontSize(18);
+    doc.setTextColor(0,0,120);
+    doc.text("RESUME", 105, y, {align:'center'});
+    y += 10;
+
+    if(photoData){
+        doc.addImage(photoData,'JPEG',15,y,30,30);
+    }
+
+    doc.setFont("times","normal");
+    doc.setFontSize(12);
+    doc.setTextColor(0,0,0);
+    doc.text(`Name: ${document.getElementById('name').value}`, 105, y+5);
+    doc.text(`Email: ${document.getElementById('email').value}`, 105, y+12);
+    doc.text(`Mobile: ${document.getElementById('mobile').value}`, 105, y+19);
+    y += 40;
+
+    // Career Objective
+    const obj = document.querySelector('input[name="objective"]:checked');
+    const objText = obj ? obj.value : "N/A";
+    const objLines = doc.splitTextToSize(objText, contentWidth);
+    checkPageBreak(objLines.length*6+10);
+    doc.setFont("times","bold");
+    doc.setTextColor(0,0,120);
+    doc.text("Career Objective:",15,y);
+    y += 6;
+    doc.setFont("times","normal");
+    doc.setTextColor(0,0,0);
+    doc.text(objLines,15,y);
+    y += objLines.length*6+8;
+
+    // Educational Details
+    const tableData = [];
+    for(let i=1;i<=3;i++){
+        const course = document.getElementById("course"+i).value;
+        const inst = document.getElementById("inst"+i).value;
+        const board = document.getElementById("board"+i).value;
+        const year = document.getElementById("year"+i).value;
+        const grade = document.getElementById("grade"+i).value;
+        if(course||inst||board||year||grade){
+            tableData.push([i,course,inst,board,year,grade]);
+        }
+    }
+    checkPageBreak(50);
+    doc.autoTable({
+        startY:y,
+        head:[['S.No','Course','College/Institute','Board/University','Year','Grade']],
+        body:tableData,
+        theme:'grid',
+        styles:{font:'times',fontSize:12,cellPadding:3},
+        headStyles:{fillColor:[0,74,173],textColor:[255,255,255],fontStyle:'bold',halign:'center'},
+        bodyStyles:{textColor:[0,0,0]}
+    });
+    y = doc.lastAutoTable.finalY + 8;
+
+    // Technical Skills, Strengths, Weaknesses, Hobbies
+    const sections = [
+        ["Technical Skills",getCheckedValues("skill")],
+        ["Strengths",getCheckedValues("strength")],
+        ["Weaknesses",getCheckedValues("weakness")],
+        ["Hobbies",getCheckedValues("hobby")]
+    ];
+
+    sections.forEach(([title,arr])=>{
+        if(arr.length>0){
+            checkPageBreak(arr.length*6+10);
+            doc.setFont("times","bold"); doc.setTextColor(0,0,120);
+            doc.text(title+":",15,y); y+=6;
+            doc.setFont("times","normal"); doc.setTextColor(0,0,0);
+            arr.forEach(item=>{
+                const lines = doc.splitTextToSize("• "+item, contentWidth);
+                checkPageBreak(lines.length*6);
+                doc.text(lines,15,y);
+                y += lines.length*6;
+            });
+            y += 4;
+        }
+    });
+const languages = getCheckedValues("language").join(", ");
+
+const personalDetails = [
+  ["Father's Name", document.getElementById('fathername').value],
+  ["Mother's Name", document.getElementById('mothername').value],
+  ["DOB", document.getElementById('dob').value],
+  ["Marital Status", document.getElementById('marital').value],
+  ["Address", document.getElementById('address').value],
+  ["District", document.getElementById('district').value],
+  ["State", document.getElementById('state').value],
+  ["Pincode", document.getElementById('pincode').value],
+  ["Languages Known", languages]   // ✅ comma fixed
+].filter(d => d[1]);
+if(personalDetails.length > 0){
+    checkPageBreak(10 + personalDetails.length*6);
+    doc.setFont("times","bold");
+    doc.setTextColor(0,0,120);
+    doc.text("Personal Details:",15,y);
+    y += 6;
+
+    doc.setFont("times","normal");
+    doc.setTextColor(0,0,0);
+
+    personalDetails.forEach(d=>{
+        // Label at X=15, Value at X=60
+        doc.text(d[0]+":", 15, y);
+        doc.text(d[1], 60, y);
+        y += 6;
+    });
+    y += 8;
+}
+
+
+// 2. Declaration immediately after Personal Details
+const declText = "I hereby declare that all the information provided above is true to the best of my knowledge and belief.";
+const declLines = doc.splitTextToSize(declText, contentWidth);
+checkPageBreak(declLines.length*6 + 10);
+
+doc.setFont("times","bold");
+doc.setTextColor(0,0,120);
+doc.text("Declaration:",15,y);
+y += 6;
+
+doc.setFont("times","normal");
+doc.setTextColor(0,0,0);
+doc.text(declLines,15,y);
+y += declLines.length*6 + 4;
+
+// 3. Place & Signature immediately after Declaration
+const placeText = "Place";
+const signatureText = "Signature";
+const dots = "  ";
+// Place (Left side)
+doc.text("Place: __________", 15, y);
+
+// Signature (Right side)
+doc.text("Signature", 150, y);    doc.save("Resume.pdf");
+}
+
+
+// Modal functions
+function openManual(){ document.getElementById('manualModal').style.display='block'; }
+function closeManual(){ document.getElementById('manualModal').style.display='none'; }
+
+</script>
+</body>
+</html>

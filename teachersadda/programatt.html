@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Attendance Register</title>
+<script src="https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js"></script>
+
+<style>
+body{font-family:Arial;background:#eef2f7;padding:10px}
+.mainBox{width:80%;margin:auto;background:#fff;padding:15px;border-radius:10px}
+.sectionBox{background:#f3f3f3;padding:12px;border-radius:8px;margin-bottom:15px}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{border:1px solid #333;padding:6px;text-align:center}
+th{background:#007bff;color:white}
+button{padding:8px 15px;margin-top:10px;cursor:pointer;margin-right:5px}
+#resultTable tr:nth-child(even){background:#f0f8ff}
+#resultTable tr:nth-child(odd){background:#ffffff}
+[contenteditable]{background:#fff8dc;}
+
+/* USER MANUAL POPUP */
+#manualPopup{
+  display:none;
+  position:fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  background:rgba(0,0,0,.6);
+  justify-content:center;
+  align-items:center;
+  z-index:9999;
+}
+.manualBox{
+  background:white;
+  width:70%;
+  padding:20px;
+  border-radius:10px;
+  max-height:90%;
+  overflow:auto;
+}
+</style>
+</head>
+<body>
+
+<h2 style="text-align:center;color:#007bff">
+📘 Attendance Register
+<button style="float:right" onclick="openManual()">User Manual</button>
+</h2>
+
+<div class="mainBox">
+<div class="sectionBox">
+<label>Date</label>
+<input type="date" id="attDate">
+
+<button onclick="prepareAttendance()">Load Table</button>
+<button onclick="addColumn()" id="addColBtn" style="display:none">Add Column</button>
+<button onclick="addAnother()" id="addRowBtn" style="display:none">Add Another</button>
+</div>
+
+<table id="resultTable" style="display:none"></table>
+
+<button onclick="saveAttendance()" id="saveBtn" style="display:none">Save Attendance</button>
+<button onclick="clearAll()" id="clearAllBtn" style="display:none">Clear All</button>
+<button onclick="downloadExcel()" id="downloadBtn" style="display:none">Download Excel</button>
+</div>
+
+<!-- ✅ USER MANUAL POPUP -->
+<div id="manualPopup">
+  <div class="manualBox">
+    <h2 style="text-align:center;color:#007bff;margin-bottom:10px;">
+      📘 User Manual / వినియోగదారుల మార్గదర్శిని
+    </h2>
+
+    <p style="text-align:center;color:#555;font-size:14px;">
+      Please read these instructions carefully before using the Attendance System.
+    </p>
+    <hr>
+ <!-- TELUGU -->
+    <h3 style="color:#28a745;">🟢 ప్రాథమిక విధానం – తెలుగు</h3>
+    <ul>
+      <li>దశ 1: హాజరు కోసం తేదీ ఎంచుకోండి.</li>
+      <li>దశ 2: "Load Table" క్లిక్ చేసి విద్యార్థుల సంఖ్యను ఎంటర్ చేయండి.</li>
+      <li>దశ 3: ప్రతి విద్యార్థి కోసం Roll No మరియు Name ఎంటర్ చేయండి.</li>
+      <li>దశ 4: చివరి కాలమ్ లోని చెక్ బాక్స్ ద్వారా హాజరైన విద్యార్థులను గుర్తించండి.</li>
+      <li>దశ 5: అవసరమైతే "Add Column" క్లిక్ చేసి అదనపు కాలమ్స్ చేర్చవచ్చు. గ్రూప్/Class వంటి వివరాలు కూడా చేర్చవచ్చు.</li>
+      <li>దశ 6: అవసరమైతే "Add Another" క్లిక్ చేసి కొత్త విద్యార్థి రో చేర్చవచ్చు.</li>
+      <li>దశ 7: "Save Attendance" క్లిక్ చేసి డేటాను బ్రౌజర్ లో భద్రపరచండి.</li>
+      <li>దశ 8: "Download Excel" క్లిక్ చేసి హాజరు ఎక్స్‌పోర్ట్ చేయండి.</li>
+      <li>దశ 9: "Clear All" క్లిక్ చేసి పట్టికను రీసెట్ చేయండి.</li>
+ 	<li>పట్టికలోని మొదటి వరుసను Attendance Title గా ఎడిట్ చేయవచ్చు.</li>
+    </ul>
+    <!-- ENGLISH -->
+    <h3 style="color:#28a745;">🟢 Basic Usage – English</h3>
+    <ul>
+      <li>Step 1: Select the Date for attendance.</li>
+      <li>Step 2: Click "Load Table" and enter the number of students.</li>
+      <li>Step 3: Fill Roll No and Name for each student.</li>
+      <li>Step 4: Use the last column checkbox to mark students Present.</li>
+    <li>Step 5: If needed, click "Add Column" to add extra columns. You can also add details like Group/Class.</li>
+      <li>Step 6: Optional - Click "Add Another" to add a new student row.</li>
+      <li>Step 7: Click "Save Attendance" to store data locally.</li>
+      <li>Step 8: Click "Download Excel" to export attendance.</li>
+      <li>Step 9: Click "Clear All" to reset the table.</li>
+     <li>The first row of the table is editable as Attendance Title.</li>
+    </ul>
+
+   
+
+    <hr>
+
+   
+
+    
+
+    <div style="text-align:center;margin-top:20px;">
+      <button onclick="closeManual()" style="padding:8px 20px;border:none;border-radius:5px;background:#007bff;color:#fff;cursor:pointer;">
+        Close
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+let students = [];
+let columns = ["Roll No","Name"];
+let attendanceData = {};
+let attendanceTitle = "Attendance";
+
+function openManual(){ document.getElementById("manualPopup").style.display="flex"; }
+function closeManual(){ document.getElementById("manualPopup").style.display="none"; }
+
+function prepareAttendance(){
+  const date = document.getElementById("attDate").value;
+  if(!date){ alert("Select a date!"); return; }
+
+  let n = parseInt(prompt("Enter number of students:","10"));
+  if(isNaN(n) || n<=0){ alert("Invalid number!"); return; }
+
+  students = [];
+  for(let i=0;i<n;i++){
+    students.push({roll:"", name:""});
+  }
+
+  columns = ["Roll No","Name"];
+  columns.push(`${date}P`); // attendance column
+
+  renderTable();
+
+  document.getElementById("addColBtn").style.display="inline";
+  document.getElementById("addRowBtn").style.display="inline";
+  document.getElementById("saveBtn").style.display="inline";
+  document.getElementById("clearAllBtn").style.display="inline";
+  document.getElementById("downloadBtn").style.display="inline";
+}
+
+function addColumn(){
+  const colName = prompt("Enter column name (extra info, notes etc.):","Group/Class");
+  if(!colName) return;
+  columns.splice(2,0,colName); // insert after Name
+  renderTable();
+}
+
+function addAnother(){
+  students.push({roll:"", name:""});
+  renderTable();
+}
+
+function renderTable(){
+  const table = document.getElementById("resultTable");
+  table.style.display="table";
+
+  let html = `<tr>
+    <th id="titleCell" contenteditable="true" colspan="${columns.length+1}" style="background:#ffeb3b;color:#000;font-size:16px;text-align:center;">
+    ${attendanceTitle}</th>
+  </tr>`;
+
+  html += "<tr><th>S.No</th>";
+  columns.forEach(col=>html+=`<th>${col}</th>`);
+  html += "</tr>";
+
+  students.forEach((s,i)=>{
+    html += `<tr><td>${i+1}</td>`;
+    columns.forEach((c,j)=>{
+      let inputHtml="";
+      if(c==="Roll No"){ inputHtml=`<td contenteditable="true">${s.roll}</td>`; }
+      else if(c==="Name"){ inputHtml=`<td contenteditable="true">${s.name}</td>`; }
+      else if(j===columns.length-1){ // last column = attendance checkbox
+        const checked = attendanceData[s.roll]?.[c]==="P"?"checked":"";
+        inputHtml=`<td><input type="checkbox" ${checked}></td>`;
+      } else { // extra columns = editable text
+        inputHtml=`<td contenteditable="true"></td>`;
+      }
+      html += inputHtml;
+    });
+    html += "</tr>";
+  });
+
+  table.innerHTML = html;
+}
+
+function saveAttendance(){
+  const table = document.getElementById("resultTable");
+  students.forEach((s,i)=>{
+    s.roll = table.rows[i+2].cells[1].innerText.trim();
+    s.name = table.rows[i+2].cells[2].innerText.trim();
+    if(!attendanceData[s.roll]) attendanceData[s.roll]={};
+
+    columns.slice(2).forEach((col,j)=>{
+      if(j===columns.length-3){ // last column = attendance checkbox
+        const checked = table.rows[i+2].cells[columns.length].querySelector("input")?.checked;
+        attendanceData[s.roll][col] = checked?"P":"AB";
+      } else { // extra columns = editable text
+        attendanceData[s.roll][col] = table.rows[i+2].cells[j+2].innerText.trim();
+      }
+    });
+  });
+  localStorage.setItem("attendanceData",JSON.stringify(attendanceData));
+  alert("✅ Attendance Saved!");
+}
+
+function clearAll(){
+  if(!confirm("Clear all attendance?")) return;
+  students=[];
+  columns=["Roll No","Name"];
+  attendanceData={};
+  renderTable();
+}
+
+async function downloadExcel(){
+  const table = document.getElementById("resultTable");
+  if(table.rows.length===0){ alert("No data!"); return; }
+
+  const workbook = new ExcelJS.Workbook();
+  const ws = workbook.addWorksheet("Attendance");
+
+  for(let r=0;r<table.rows.length;r++){
+    const row=[];
+    for(let c=0;c<table.rows[r].cells.length;c++){
+      let val = table.rows[r].cells[c].innerText;
+      if(r>=2 && c===columns.length) val = table.rows[r].cells[c].querySelector("input")?.checked?"P":"AB";
+      row.push(val);
+    }
+    ws.addRow(row);
+  }
+
+  ws.columns.forEach(col=>{
+    let maxLength=10;
+    col.eachCell({includeEmpty:true},cell=>{
+      const len = cell.value?cell.value.toString().length:0;
+      maxLength = Math.max(maxLength,len+2);
+    });
+    col.width=maxLength;
+  });
+
+  ws.eachRow(row=>{
+    row.eachCell(cell=>{
+      cell.border = {top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}};
+      cell.alignment={horizontal:"center",vertical:"middle"};
+    });
+  });
+
+  const buffer = await workbook.xlsx.writeBuffer();
+  const blob = new Blob([buffer],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = (document.getElementById("titleCell").innerText.trim()||"Attendance")+".xlsx";
+  link.click();
+}
+</script>
+
+</body>
+</html>

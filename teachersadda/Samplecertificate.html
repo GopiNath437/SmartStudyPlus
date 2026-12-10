@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Editable Certificate</title>
+<style>
+body { font-family: 'Georgia', serif; background: #f7f7f7; padding: 20px; }
+.certificate-container {
+  width: 800px; margin: 0 auto; padding: 50px;
+  border: 8px solid #0F766E; border-radius: 20px;
+  background: #fff; text-align: center; position: relative;
+  box-sizing: border-box;
+}
+.certificate-title {
+  font-size: 40px; font-weight: bold; color: #0F766E;
+  margin-bottom: 20px;
+  cursor: text;
+}
+.editable {
+  display: inline-block; border-bottom: 1px dashed #888;
+  min-width: 200px; padding: 2px 4px; margin: 5px;
+  outline: none; cursor: text;
+}
+.certificate-subtitle { font-size: 20px; margin: 15px 0; color: #333; }
+.certificate-footer {
+  margin-top: 60px; display: flex; justify-content: space-between; padding: 0 40px;
+}
+.certificate-footer div { text-align: center; }
+button { padding: 8px 12px; margin: 5px; cursor: pointer; }
+
+/* PRINT FIX */
+@media print {
+  body * { visibility: hidden; }
+  .certificate-container, .certificate-container * { visibility: visible; }
+  .certificate-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    padding: 20px;
+    margin: 0;
+    box-sizing: border-box;
+    border-width: 5px;
+    transform: scale(0.95);       /* shrink to fit page */
+    transform-origin: top left;
+  }
+}
+#manualModal{
+  display:none;position:fixed;top:50%;left:50%;
+  transform:translate(-50%,-50%);background:#fff;padding:20px;border:2px solid #000;
+  max-width:600px;z-index:1000;box-shadow:0 4px 10px rgba(0,0,0,0.3);overflow:auto;max-height:80%;
+}
+#manualModal h3{margin-top:0;}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+<div id="manualModal">
+  <h3>User Manual</h3>
+  <p style="color:blue; font-family:'Georgia', serif; line-height:1.5;">
+    ENGLISH:<br>
+    1. Click on the certificate title to edit it.<br>
+    2. Click on any text inside brackets [ ] to edit it, e.g., [Recipient Name], [Course Name], [Date].<br>
+    3. Use "Title Color" and "Title Font" to style the certificate title.<br>
+    4. Use "Border Color" to change the certificate border.<br>
+    5. Click "Print Certificate" or "Save as PDF".<br>
+  </p>
+  <p style="color:#7C2D12; font-family:'Georgia', serif; line-height:1.5;">
+    తెలుగు:<br>
+    1. సర్టిఫికేట్ టైటిల్ పై click చేసి మార్చవచ్చు.<br>
+    2. బ్రాకెట్ల లో [ ] ఉన్న text ను click చేసి మార్చవచ్చు, ఉదాహరణ: [Recipient Name], [Course Name], [Date].<br>
+    3. "Title Color" మరియు "Title Font" తో title స్టైల్ చేయండి.<br>
+    4. "Border Color" తో certificate బోర్డర్ మార్చండి.<br>
+    5. "Print Certificate" click చేసి print చేయండి లేదా "Save as PDF" తో download చేయండి.<br>
+  </p>
+  <button onclick="closeManual()" style="margin-top:10px;">Close</button>
+</div>
+
+<div class="certificate-container" id="certificate">
+  <div class="certificate-title" contenteditable="true" id="certTitle">Certificate of Achievement</div>
+
+  <div class="certificate-subtitle">This is to certify that</div>
+  <div contenteditable="true" class="editable" id="recipientName">[Recipient Name]</div>
+
+  <div class="certificate-subtitle">has successfully completed the course</div>
+  <div contenteditable="true" class="editable" id="courseName">[Course Name]</div>
+
+  <div class="certificate-subtitle">on</div>
+  <div contenteditable="true" class="editable" id="certDate">[Date]</div>
+
+  <div class="certificate-footer">
+    <div>
+      <div contenteditable="true" class="editable" id="instructor">Instructor Name</div>
+      <div>Instructor</div>
+    </div>
+    <div>
+      <div contenteditable="true" class="editable" id="organization">Organization</div>
+      <div>Organization</div>
+    </div>
+  </div>
+</div>
+
+<div style="text-align:center; margin-top:20px;">
+  <label>Title Color: <input type="color" id="titleColor" value="#0F766E"></label>
+  <label>Title Font: 
+    <select id="titleFont">
+      <option value="Georgia, serif">Georgia</option>
+      <option value="Arial, sans-serif">Arial</option>
+      <option value="'Courier New', monospace">Courier New</option>
+      <option value="'Segoe UI', sans-serif">Segoe UI</option>
+    </select>
+  </label>
+  <label>Border Color: <input type="color" id="borderColor" value="#0F766E"></label>
+  <br>
+  <button onclick="printCertificate()">Print Certificate</button>
+  <button onclick="exportCertificatePDF()">Save as PDF</button>
+  <button onclick="showManual()">User Manual</button>
+</div>
+
+<script>
+const certTitle = document.getElementById('certTitle');
+const certificateContainer = document.getElementById('certificate');
+
+// Apply title color
+document.getElementById('titleColor').addEventListener('input', e => {
+  certTitle.style.color = e.target.value;
+});
+
+// Apply title font
+document.getElementById('titleFont').addEventListener('change', e => {
+  certTitle.style.fontFamily = e.target.value;
+});
+
+// Apply border color
+document.getElementById('borderColor').addEventListener('input', e => {
+  certificateContainer.style.borderColor = e.target.value;
+});
+
+// Print
+function printCertificate() { window.print(); }
+
+// User Manual
+function showManual() { document.getElementById('manualModal').style.display = 'block'; }
+function closeManual() { document.getElementById('manualModal').style.display = 'none'; }
+
+// Export as PDF
+function exportCertificatePDF() {
+  const element = document.getElementById('certificate');
+  html2pdf().from(element).set({
+    margin: 0.5,
+    filename: 'Certificate.pdf',
+    html2canvas: { scale: 2, useCORS: true },
+    jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
+  }).save();
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Editable Timetable</title>
+
+<!-- PDF Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+:root {
+  --header-bg: #2563eb;
+  --time-bg: #d1d5db;
+  --title-bg: #4f46e5;
+  --toprow-bg: #ffdd57;   /* 🔥 NEW TOP ROW COLOR */
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f4f6;
+  margin: 0;
+  padding: 20px;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+h2 {
+  margin-top: 0;
+  padding: 10px;
+  text-align: center;
+  color: white;
+  background: var(--title-bg);
+  border-radius: 10px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+  border: 2px solid #000;    /* OUTER BORDER */
+}
+
+th, td {
+  border: 1px solid #000;    /* INNER CELL BORDERS */
+  padding: 10px;
+}
+
+th {
+  background: var(--header-bg);
+  color: white;
+  padding: 12px;
+  text-align: center;
+}
+.time {
+  background: var(--time-bg);
+  font-weight: bold;
+  text-align: center;
+}
+
+/* 🔥 TOP TITLE ROW */
+#topTitleRow td {
+  background: var(--toprow-bg);
+  font-weight: bold;
+  font-size: 18px;
+  text-align: center;
+  white-space: pre-wrap; /* multi-line */
+}
+
+.color-box {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+button {
+  padding: 10px 14px;
+  border: none;
+  background: #2563eb;
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-right: 10px;
+}
+button:hover {
+  background: #1e4bb8;
+}
+
+/* PRINT ONLY THE TABLE */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  #timetable, 
+  #timetable * {
+    visibility: visible !important;
+  }
+
+  #timetable {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+}
+/* Manual Popup */
+#manualPopup {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.5);
+  justify-content: center;
+  align-items: center;
+}
+.manual-box {
+  background: white;
+  width: 80%;
+  max-width: 700px;
+  padding: 20px;
+  border-radius: 12px;
+  overflow-y: auto;
+  max-height: 85%;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="timetableArea">
+
+  <h2 id="titleBar"> Time Table</h2>
+
+  <!-- Colour pickers -->
+  <div class="color-box">
+    <label>Header Colour: <input type="color" id="headerColor" value="#2563eb"></label>
+    <label>Time Column Colour: <input type="color" id="timeColor" value="#d1d5db"></label>
+    <label>Title Bar Colour: <input type="color" id="titleColor" value="#4f46e5"></label>
+
+    <!-- 🔥 NEW TOP ROW COLOR PICKER -->
+    <label>Top Row Colour: <input type="color" id="topRowColor" value="#ffdd57"></label>
+  </div>
+
+  <!-- Buttons -->
+  <button id="addRowBtn">➕ Add Row</button>
+  <button id="printBtn">🖨️ Print</button>
+  <button id="savePdfBtn">📄 Save as PDF</button>
+  <button id="openManualBtn">📘 User Manual</button>
+
+  <!-- Table ONLY -->
+  <table id="timetable" contenteditable="true">
+
+    <!-- 🔥 NEW TOP MULTILINE ROW -->
+     <thead> <tr id="topTitleRow">
+      <td colspan="7">Titile of the Time Table </td>
+    </tr>
+
+  
+      <tr>
+        <th>Time</th>
+        <th>Monday</th>
+        <th>Tuesday</th>
+        <th>Wednesday</th>
+        <th>Thursday</th>
+        <th>Friday</th>
+        <th>Saturday</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr>
+        <td class="time">9:00 - 10:00</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="time">10:00 - 11:00</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- POPUP MANUAL -->
+<div id="manualPopup">
+  <div class="manual-box" style="font-family: 'Segoe UI', Inter, Roboto, sans-serif; line-height: 1.55; font-size: 15px; color:#1f2937;">
+    
+    <h3 style="font-size: 20px; font-weight: 600; color:#0f172a; text-align:center; margin-bottom:12px;">
+      📘 User Manual
+    </h3>
+
+    <h4 style="font-size: 16px; font-weight:600; color:#1e3a8a;">English</h4>
+    <p>
+      • Click inside any cell to edit the timetable.<br>
+      • Use the colour pickers to change colours.<br>
+      • Click “Add Row” to insert a new time row.<br>
+      • Click “Print” to print the timetable only.<br>
+      • Click “Save as PDF” to download only the table as PDF.
+    </p>
+
+    <h4 style="font-size: 16px; font-weight:600; color:#1e3a8a;">తెలుగు</h4>
+    <p>
+      • ఏ సెల్‌పై క్లిక్ చేసి టైమ్ టేబుల్ ఎడిట్ చేయండి.<br>
+      • కలర్ పికర్స్‌తో రంగులు మార్చండి.<br>
+      • “Add Row” క్లిక్ చేస్తే కొత్త రో వస్తుంది.<br>
+      • “Print” క్లిక్ చేస్తే కేవలం టేబుల్ మాత్రమే ప్రింట్ అవుతుంది.<br>
+      • “Save as PDF” క్లిక్ చేస్తే కేవలం టేబుల్ మాత్రమే PDF అవుతుంది.
+    </p>
+
+    <button id="closeManualBtn"
+      style="margin-top:10px; padding:8px 16px; font-size:14px; font-weight:600; border-radius:6px; background:#1e40af; color:white; border:none;">
+      Close
+    </button>
+  </div>
+</div>
+
+
+<script>
+// COLOR PICKERS
+document.getElementById("headerColor").oninput = e =>
+  document.documentElement.style.setProperty('--header-bg', e.target.value);
+
+document.getElementById("timeColor").oninput = e =>
+  document.documentElement.style.setProperty('--time-bg', e.target.value);
+
+document.getElementById("titleColor").oninput = e => {
+  document.documentElement.style.setProperty('--title-bg', e.target.value);
+  document.getElementById("titleBar").style.background = e.target.value;
+};
+
+// 🔥 NEW TOP ROW COLOR PICKER JS
+document.getElementById("topRowColor").oninput = e =>
+  document.documentElement.style.setProperty('--toprow-bg', e.target.value);
+
+// ADD ROW
+document.getElementById("addRowBtn").onclick = () => {
+  let table = document.getElementById("timetable").querySelector("tbody");
+  let newRow = document.createElement("tr");
+
+  newRow.innerHTML = `
+    <td class="time">New Time</td>
+    <td></td><td></td><td></td><td></td><td></td><td></td>
+  `;
+  table.appendChild(newRow);
+};
+
+// PRINT (TABLE ONLY)
+document.getElementById("printBtn").onclick = () => {
+  window.print();
+};
+
+// SAVE PDF (TABLE ONLY)
+document.getElementById("savePdfBtn").onclick = async () => {
+  const table = document.getElementById("timetable"); // ONLY table
+
+  const canvas = await html2canvas(table);
+  const imgData = canvas.toDataURL("image/png");
+
+  const pdf = new jspdf.jsPDF('p', 'mm', 'a4');
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const imgProps = pdf.getImageProperties(imgData);
+  const pdfWidth = pageWidth - 10;
+  const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+  pdf.addImage(imgData, 'PNG', 5, 5, pdfWidth, pdfHeight);
+  pdf.save("timetable.pdf");
+};
+
+// MANUAL POPUP
+document.getElementById("openManualBtn").onclick = () =>
+  document.getElementById("manualPopup").style.display = "flex";
+
+document.getElementById("closeManualBtn").onclick = () =>
+  document.getElementById("manualPopup").style.display = "none";
+</script>
+
+</body>
+</html>

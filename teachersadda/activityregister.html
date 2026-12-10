@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Activity Register</title>
+
+<!-- Libraries -->
+<script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@7.8.2/build/index.min.js"></script>
+
+<style>
+body { font-family:"Segoe UI",sans-serif; background:#f7f7f7; padding:30px; display:flex; justify-content:center; }
+.container { background:#fff; padding:25px 30px; border-radius:10px; width:750px; box-shadow:0 4px 10px rgba(0,0,0,0.1);}
+h2{text-align:center;color:#333;}
+label{font-weight:600;display:block;margin-top:10px;}
+input,textarea{width:100%;padding:8px;margin-top:4px;border:1px solid #ccc;border-radius:6px;font-size:14px;}
+textarea{resize:none;height:50px;}
+.photo-block{margin-top:10px;}
+img{width:120px;display:block;margin:5px auto;border-radius:8px;}
+button{padding:7px 12px;border:none;border-radius:6px;color:#fff;font-size:14px;cursor:pointer;margin-top:5px;}
+#addRecord{background:#17a2b8;}
+#addPhotoBlock{background:#6f42c1;}
+#wordBtn{background:#007bff;}
+#pdfBtn{background:#28a745;}
+#excelBtn{background:#f0ad4e;color:#000;}
+#manualBtn{background:#2563eb;position:fixed;top:20px;right:20px;z-index:9999;}
+.btn-row{display:flex;justify-content:space-between;margin-top:15px;}
+table{border-collapse:collapse;width:100%;margin-top:15px;}
+table, th, td{border:1px solid #ccc;}
+th, td{padding:5px;text-align:left;}
+.action-btn{padding:4px 8px;margin-right:5px;border-radius:4px;color:#fff;cursor:pointer;font-size:12px;}
+.edit-btn{background:#ffc107;}
+.delete-btn{background:#dc3545;}
+#message{margin-top:10px; font-weight:bold;}
+
+/* User Manual Styles */
+#manualModal {
+    display:none;
+    position:fixed;
+    top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    background:#fff; border-radius:10px; padding:20px;
+    width:600px; max-width:90%;
+    box-shadow:0 6px 18px rgba(0,0,0,0.2);
+    z-index:10000;
+    overflow-y:auto;
+    max-height:80%;
+}
+#manualModal h2 {text-align:center;color:#2563eb;margin-bottom:10px;}
+#manualModal p {line-height:1.6;margin-bottom:10px;}
+#manualModal button {display:block;margin:20px auto 0;background:#2563eb;color:white;padding:8px 14px;border-radius:6px;cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>Activity Register</h2>
+
+  <!-- User Manual Button -->
+  <button id="manualBtn">📘 User Manual</button>
+  <div id="manualModal">
+    <h2>User Manual</h2>
+    <p style="color:blue;">
+      <b>ENGLISH:</b><br>
+       <li>Enter the <b>College Name</b> and <b>Academic Year</b> at the top.</li>
+  <li>Select the <b>Date</b> of the activity.</li>
+  <li>Enter the <b>Name of Activity</b> clearly (e.g., Workshop, Seminar, FDP, etc.).</li>
+  <li>Provide the <b>Objective / Purpose</b> of the activity.</li>
+  <li>Enter the <b>Organized Department / Committee</b>.</li>
+  <li>Enter the <b>Names of Resource Persons / Key Speakers</b>.</li>
+  <li>Enter the <b>Coordinator / Faculty Incharge</b>.</li>
+  <li>Enter the <b>Venue</b> of the activity.</li>
+  <li>Enter the <b>Number / Details of Participants</b>.</li>
+  <li>Enter the <b>Outcome / Report Summary / Feedback</b>.</li>
+
+
+  <li>Click <b>“Add Image”</b> to upload activity photos.</li>
+  <li>You can add <b>multiple photos</b>. Each photo can have a caption.</li>
+
+  <li>Click <b>“Add / Update Record”</b> to save the activity.</li>
+  <li>Saved records will appear in the <b>Added Records Table</b>.</li>
+
+  <li>Use <b>Edit</b> button to modify an existing record.</li>
+  <li>Use <b>Delete</b> button to remove a record permanently.</li>
+
+  <li>Click <b>“Save to Word”</b> to download all records as a Word file.</li>
+  <li>Click <b>“Save to PDF”</b> to download all records as a PDF file.</li>
+  <li>Click <b>“Save to Excel”</b> to download all records as an Excel sheet.</li>
+<h4 style="color:green;">✅ Notes</h4>
+<ul>
+  <li>All fields are optional, but complete details give better reports.</li>
+  <li>Photos are optional but recommended for documentation.</li>
+  <li>Do not refresh the page before exporting, otherwise data may be lost.</li>
+</ul>
+
+<h4 style="color:red;">⚠ Important</h4>
+<ul>
+  <li>Always click <b>Add / Update Record</b> before exporting files.</li>
+  <li>Excel, PDF, and Word will export only the saved records.</li>
+</ul>
+    </p>
+    <p style="color:#7C2D12;">
+      <b>తెలుగు:</b><br>
+     <li>పైన <b>కళాశాల పేరు</b> మరియు <b>విద్యా సంవత్సరం</b> నమోదు చేయండి.</li>
+  <li>కార్యకలాపం జరిగిన <b>తేదీ</b>ని ఎంచుకోండి.</li>
+  <li><b>కార్యకలాపం పేరు</b> నమోదు చేయండి (వర్క్‌షాపు / సెమినార్ / ఎఫ్‌డీపీ మొదలైనవి).</li>
+  <li><b>ఉద్దేశ్యం / లక్ష్యం</b> వివరాలు నమోదు చేయండి.</li>
+  <li><b>నిర్వహించిన శాఖ / కమిటీ</b>ను నమోదు చేయండి.</li>
+  <li><b>వక్తల పేర్లు</b> నమోదు చేయండి.</li>
+  <li><b>సమన్వయకర్త / బాధ్యత వహించిన అధ్యాపకుడు</b> వివరాలు నమోదు చేయండి.</li>
+  <li>కార్యకలాపం జరిగిన <b>స్థలం (Venue)</b> నమోదు చేయండి.</li>
+  <li><b>పాల్గొన్న విద్యార్థులు / పాల్గొనేవారి సంఖ్య</b> నమోదు చేయండి.</li>
+  <li><b>ఫలితం / నివేదిక / ఫీడ్‌బ్యాక్</b> నమోదు చేయండి.</li>
+
+  <li><b>“Add Image”</b> బటన్ క్లిక్ చేసి ఫోటోలను అప్‌లోడ్ చేయండి.</li>
+  <li>ఒక్కో రికార్డుకు <b>అనేక ఫోటోలు</b> జోడించవచ్చు.</li>
+
+  <li><b>“Add / Update Record”</b> క్లిక్ చేసి రికార్డును సేవ్ చేయండి.</li>
+  <li>సేవ్ చేసిన రికార్డులు కింద ఉన్న <b>Added Records Table</b> లో కనిపిస్తాయి.</li>
+
+  <li><b>Edit</b> బటన్ ద్వారా రికార్డు మార్పులు చేయవచ్చు.</li>
+  <li><b>Delete</b> బటన్ ద్వారా రికార్డును పూర్తిగా తొలగించవచ్చు.</li>
+
+  <li><b>“Save to Word”</b> క్లిక్ చేస్తే Word ఫైల్ డౌన్‌లోడ్ అవుతుంది.</li>
+  <li><b>“Save to PDF”</b> క్లిక్ చేస్తే PDF ఫైల్ డౌన్‌లోడ్ అవుతుంది.</li>
+  <li><b>“Save to Excel”</b> క్లిక్ చేస్తే Excel ఫైల్ డౌన్‌లోడ్ అవుతుంది.</li>
+    </p>
+    <button onclick="closeManual()">Close</button>
+  </div>
+
+  <!-- Form Fields (S.No removed) -->
+  <label>College Name</label><input type="text" id="college" placeholder="Enter College Name">
+  <label>Academic Year</label><input type="text" id="acadYear" placeholder="Enter Academic Year">
+  <label>Date</label><input type="date" id="date">
+  <label>Name of Activity</label><input type="text" id="activity" placeholder="Workshop on AI">
+  <label>Objective / Purpose</label><textarea id="objective"></textarea>
+  <label>Organized By / Department</label><input type="text" id="department">
+  <label>Name of Resource Persons / Key Speakers</label><textarea id="speakers"></textarea>
+  <label>Coordinator / Faculty Incharge</label><input type="text" id="coordinator">
+  <label>Venue</label><input type="text" id="venue">
+  <label>Participants</label><input type="text" id="participants">
+  <label>Outcome / Report Summary / Feedback</label><textarea id="outcome"></textarea>
+
+  <h3>Photos / Evidence (Optional)</h3>
+  <div id="photos"></div>
+  <button type="button" id="addPhotoBlock">Add Image</button>
+
+  <button id="addRecord">Add / Update Record</button>
+  <div id="message"></div>
+
+  <h3>Added Records</h3>
+  <table id="recordsTable">
+    <thead>
+      <tr>
+        <th>College</th>
+        <th>Activity</th>
+        <th>Objective</th>
+        <th>Date</th>
+        <th>Coordinator</th>
+        <th>Speakers</th>
+        <th>Participants</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div class="btn-row">
+    <button id="wordBtn">Save to Word</button>
+    <button id="pdfBtn">Save to PDF</button>
+    <button id="excelBtn">Save to Excel</button>
+  </div>
+</div>
+
+<script>
+let records = [];
+let editIndex = -1;
+const photosDiv = document.getElementById("photos");
+
+// User Manual Open/Close
+document.getElementById("manualBtn").onclick = ()=>document.getElementById("manualModal").style.display="block";
+function closeManual(){document.getElementById("manualModal").style.display="none";}
+
+// Filter non-empty records
+function getFilteredRecords(){return records.filter(r=>Object.values(r).some(v=>(typeof v==="string"&&v.trim()!=="")||(Array.isArray(v)&&v.length>0)));}
+
+// Create photo block
+function createPhotoBlock(index,imgSrc="",captionText=""){
+  const div=document.createElement("div"); div.className="photo-block";
+  const inputFile=document.createElement("input"); inputFile.type="file"; inputFile.accept="image/*"; inputFile.className="photo";
+  const inputCaption=document.createElement("input"); inputCaption.type="text"; inputCaption.className="caption"; inputCaption.placeholder=`Caption for photo ${index+1}`; inputCaption.value=captionText;
+  const imgPreview=document.createElement("img"); imgPreview.className="preview"; imgPreview.src=imgSrc;
+  div.appendChild(inputFile); div.appendChild(inputCaption); div.appendChild(imgPreview);
+  inputFile.addEventListener("change",function(){const file=this.files[0]; if(file){const reader=new FileReader(); reader.onload=e=>imgPreview.src=e.target.result; reader.readAsDataURL(file);} else imgPreview.src="";});
+  return div;
+}
+
+// Add photo button
+document.getElementById("addPhotoBlock").addEventListener("click",()=>photosDiv.appendChild(createPhotoBlock(photosDiv.children.length)));
+
+// Show message
+function showMessage(msg,color="green"){const messageDiv=document.getElementById("message");messageDiv.innerText=msg;messageDiv.style.color=color;setTimeout(()=>{messageDiv.innerText="";},3000);}
+
+// Add / Update record
+document.getElementById("addRecord").addEventListener("click",()=>{
+  const record = {
+    college: document.getElementById("college").value.trim(),
+    acadYear: document.getElementById("acadYear").value.trim(),
+    date: document.getElementById("date").value,
+    activity: document.getElementById("activity").value,
+    objective: document.getElementById("objective").value,
+    department: document.getElementById("department").value,
+    speakers: document.getElementById("speakers").value,
+    coordinator: document.getElementById("coordinator").value,
+    venue: document.getElementById("venue").value,
+    participants: document.getElementById("participants").value,
+    outcome: document.getElementById("outcome").value,
+    photos:[]
+  };
+  document.querySelectorAll(".photo-block").forEach(block=>{const previewSrc=block.querySelector(".preview").src;const caption=block.querySelector(".caption").value||""; if(previewSrc) record.photos.push({img:previewSrc,caption});});
+  if(editIndex>=0){records[editIndex]=record; showMessage("Record updated successfully!");} else{records.push(record); showMessage("Record added successfully!");}
+  refreshTable();
+  document.querySelectorAll('input[type="text"], input[type="date"]').forEach(i=>i.value="");
+  document.querySelectorAll("textarea").forEach(t=>t.value="");
+  photosDiv.innerHTML=""; editIndex=-1;
+});
+
+// Refresh table
+function refreshTable(){const tbody=document.querySelector("#recordsTable tbody"); tbody.innerHTML=""; records.forEach((r,i)=>addRecordToTable(r,i));}
+
+// Add record row
+function addRecordToTable(record,index){
+  const tbody=document.querySelector("#recordsTable tbody"); const row=tbody.insertRow();
+  row.insertCell(0).innerText=record.college;
+  row.insertCell(1).innerText=record.activity;
+  row.insertCell(2).innerText=record.objective;
+  row.insertCell(3).innerText=record.date;
+  row.insertCell(4).innerText=record.coordinator;
+  row.insertCell(5).innerText=record.speakers;
+  row.insertCell(6).innerText=record.participants;
+
+  const actionCell=row.insertCell(7);
+  const editBtn=document.createElement("button"); editBtn.innerText="Edit"; editBtn.className="action-btn edit-btn";
+  const deleteBtn=document.createElement("button"); deleteBtn.innerText="Delete"; deleteBtn.className="action-btn delete-btn";
+  actionCell.appendChild(editBtn); actionCell.appendChild(deleteBtn);
+
+  editBtn.addEventListener("click",()=>{
+    document.getElementById("college").value=record.college;
+    document.getElementById("acadYear").value=record.acadYear;
+    document.getElementById("date").value=record.date;
+    document.getElementById("activity").value=record.activity;
+    document.getElementById("objective").value=record.objective;
+    document.getElementById("department").value=record.department;
+    document.getElementById("speakers").value=record.speakers;
+    document.getElementById("coordinator").value=record.coordinator;
+    document.getElementById("venue").value=record.venue;
+    document.getElementById("participants").value=record.participants;
+    document.getElementById("outcome").value=record.outcome;
+    photosDiv.innerHTML="";
+    record.photos.forEach((p,i)=>photosDiv.appendChild(createPhotoBlock(i,p.img,p.caption)));
+    editIndex=index;
+  });
+
+  deleteBtn.addEventListener("click",()=>{
+    records.splice(index,1); refreshTable(); showMessage("Record deleted","red");
+  });
+}
+
+/* ========================================= */
+/* ✅ ✅ ✅ ONLY THIS PDF PART IS FIXED ✅ ✅ ✅ */
+/* ========================================= */
+pdfBtn.onclick=async()=>{
+  if(records.length===0){alert("No Records");return;}
+
+  const {PDFDocument,StandardFonts,rgb}=PDFLib;
+  const pdf=await PDFDocument.create();
+  const font=await pdf.embedFont(StandardFonts.Helvetica);
+
+  let page=pdf.addPage([600,800]);
+  let y=760;
+  const FRAME_W=200, FRAME_H=130, CAP_SPACE=20;
+  let col=0;
+
+  function newPage(){page=pdf.addPage([600,800]);y=760;col=0;}
+
+  function write(t){ if(y<80)newPage(); page.drawText(t,{x:40,y,size:11,font}); y-=15; }
+
+  function redCenter(t){
+    const size=14;
+    const w=font.widthOfTextAtSize(t,size);
+    page.drawText(t,{x:(600-w)/2,y,size,font,color:rgb(1,0,0)});
+    y-=22;
+  }
+
+  function bytes(b){const s=atob(b.split(",")[1]); return Uint8Array.from(s,c=>c.charCodeAt(0));}
+
+  for(const r of records){
+    if(y<150)newPage();
+
+    redCenter(r.college);
+    redCenter("Academic Year : "+r.acadYear);
+
+    write("Activity : "+r.activity);
+    write("Date : "+r.date);
+    write("Coordinator : "+r.coordinator);
+    y-=10;
+
+    for(const p of r.photos){
+      if(y<FRAME_H+CAP_SPACE+60)newPage();
+
+      let img;
+      try{img=await pdf.embedJpg(bytes(p.img));}
+      catch{img=await pdf.embedPng(bytes(p.img));}
+
+      const x=[60,330][col];
+      page.drawRectangle({x,y:y-FRAME_H,width:FRAME_W,height:FRAME_H,borderWidth:1});
+
+      const sc=Math.min(FRAME_W/img.width,FRAME_H/img.height);
+      const iw=img.width*sc, ih=img.height*sc;
+
+      page.drawImage(img,{x:x+(FRAME_W-iw)/2,y:y-FRAME_H+(FRAME_H-ih)/2,width:iw,height:ih});
+
+      if(p.caption){
+        const tw=font.widthOfTextAtSize(p.caption,10);
+        page.drawText(p.caption,{x:x+(FRAME_W-tw)/2,y:y-FRAME_H-15,size:10,font});
+      }
+
+      if(col===1){col=0;y-=FRAME_H+CAP_SPACE+20;} else col++;
+    }
+    y-=25;
+  }
+
+  const bytesPdf=await pdf.save();
+  saveAs(new Blob([bytesPdf],{type:"application/pdf"}),"Activity_Final.pdf");
+};
+/* ------------------ Word Export ------------------ */
+document.getElementById("wordBtn").addEventListener("click", async()=>{
+  const filtered=getFilteredRecords();
+  if(filtered.length===0){showMessage("No records to export!","red"); return;}
+  const {Document,Packer,Paragraph,TextRun,HeadingLevel,ImageRun,Table,TableRow,TableCell,WidthType,BorderStyle}=window.docx;
+
+  const first=filtered[0]||{};
+  const collegeName=first.college||"COLLEGE NAME";
+  const acadYearText=first.acadYear||"Academic Year: 2024 - 2025";
+
+  const children=[
+    new Paragraph({children:[new TextRun({text:collegeName,bold:true,size:36})],alignment:"center",spacing:{after:200}}),
+    new Paragraph({children:[new TextRun({text:acadYearText,bold:true,size:28})],alignment:"center",spacing:{after:400}}),
+    new Paragraph({text:"Activity Register",heading:HeadingLevel.HEADING_1,alignment:"center",spacing:{after:300}})
+  ];
+
+  function addField(label,value){if(!value) return;children.push(new Paragraph({children:[new TextRun({text:label+" :",bold:true})],spacing:{before:200,after:100}}));children.push(new Paragraph({children:[new TextRun({text:value})],spacing:{after:300}}));}
+
+  function base64ToArrayBuffer(base64){const binary=atob(base64.split(",")[1]); const len=binary.length; const buffer=new Uint8Array(len);for(let i=0;i<len;i++) buffer[i]=binary.charCodeAt(i); return buffer;}
+
+  for(const d of filtered){
+    addField("S.No",d.sno); addField("Date",d.date); addField("Activity",d.activity);
+    addField("Objective / Purpose",d.objective); addField("Department",d.department);
+    addField("Speakers",d.speakers); addField("Coordinator",d.coordinator);
+    addField("Venue",d.venue); addField("Participants",d.participants);
+    addField("Outcome Summary",d.outcome);
+
+    if(d.photos && d.photos.length>0){
+      children.push(new Paragraph({children:[new TextRun({text:"Photos / Evidence",bold:true})],spacing:{before:300,after:200}}));
+      let rowImages=[];
+      for(let i=0;i<d.photos.length;i++){
+        const p=d.photos[i];
+        if(!p.img) continue;
+        const imgArrayBuffer=base64ToArrayBuffer(p.img);
+        const cell=new TableCell({children:[new Paragraph({children:[new ImageRun({data:imgArrayBuffer,transformation:{width:250,height:180}})],alignment:"center"}),p.caption?new Paragraph({children:[new TextRun({text:p.caption})],alignment:"center"}):new Paragraph({text:""})],width:{size:50,type:WidthType.PERCENTAGE},borders:{top:{style:BorderStyle.NONE},bottom:{style:BorderStyle.NONE},left:{style:BorderStyle.NONE},right:{style:BorderStyle.NONE}}});
+        rowImages.push(cell);
+        if(rowImages.length===2){children.push(new Table({rows:[new TableRow({children:rowImages})],width:{size:100,type:WidthType.PERCENTAGE},borders:{top:{style:BorderStyle.NONE},bottom:{style:BorderStyle.NONE},left:{style:BorderStyle.NONE},right:{style:BorderStyle.NONE}}})); rowImages=[];}
+      }
+      if(rowImages.length===1){const emptyCell=new TableCell({children:[new Paragraph("")],width:{size:25,type:WidthType.PERCENTAGE},borders:{top:{style:BorderStyle.NONE},bottom:{style:BorderStyle.NONE},left:{style:BorderStyle.NONE},right:{style:BorderStyle.NONE}}}); children.push(new Table({rows:[new TableRow({children:[emptyCell,...rowImages,emptyCell]})],width:{size:100,type:WidthType.PERCENTAGE},borders:{top:{style:BorderStyle.NONE},bottom:{style:BorderStyle.NONE},left:{style:BorderStyle.NONE},right:{style:BorderStyle.NONE}}}));}
+    }
+    children.push(new Paragraph({}));
+  }
+
+  const doc=new Document({sections:[{children}]});
+  const blob=await Packer.toBlob(doc); saveAs(blob,"Activity-MultipleRecords.docx");
+});
+/* ------------------ Excel Export (TITLE ONLY + AUTO S.NO + AUTO WIDTH + BORDERS) ------------------ */
+document.getElementById("excelBtn").addEventListener("click",()=>{
+
+  const filtered = getFilteredRecords();
+  if(filtered.length === 0){
+    showMessage("No records to export!","red");
+    return;
+  }
+
+  // ✅ TOP TITLES FROM FIRST RECORD
+  const collegeTitle  = filtered[0].college || "COLLEGE NAME";
+  const academicTitle = "ACADEMIC YEAR : " + (filtered[0].acadYear || "");
+
+  // ✅ TITLE ROWS + HEADER ROW (NO COLLEGE & YEAR COLUMNS)
+  const rows = [
+    [collegeTitle],
+    [academicTitle],
+    [],
+    ["S.No","Date","Activity","Objective","Department",
+     "Speakers","Coordinator","Venue","Participants","Outcome"]
+  ];
+
+  // ✅ DATA ROWS WITH AUTO S.NO (NO COLLEGE & YEAR DATA)
+  filtered.forEach((d,index)=>{
+    rows.push([
+      index + 1,          // ✅ AUTO S.NO
+      d.date,
+      d.activity,
+      d.objective,
+      d.department,
+      d.speakers,
+      d.coordinator,
+      d.venue,
+      d.participants,
+      d.outcome
+    ]);
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+
+  // ✅ MERGE TITLE ROWS ACROSS ALL COLUMNS
+  const totalCols = rows[3].length;
+  ws["!merges"] = [
+    { s:{r:0,c:0}, e:{r:0,c:totalCols-1} },
+    { s:{r:1,c:0}, e:{r:1,c:totalCols-1} }
+  ];
+
+  // ✅ AUTO COLUMN WIDTH
+  const colWidths = rows[3].map((_, colIndex) => {
+    let maxLength = 12;
+    rows.forEach(row => {
+      const val = row[colIndex] ? row[colIndex].toString() : "";
+      maxLength = Math.max(maxLength, val.length);
+    });
+    return { wch: maxLength + 2 };
+  });
+  ws["!cols"] = colWidths;
+
+  // ✅ FULL BORDERS + CENTER ALIGNMENT
+  const range = XLSX.utils.decode_range(ws["!ref"]);
+  for(let R = range.s.r; R <= range.e.r; ++R){
+    for(let C = range.s.c; C <= range.e.c; ++C){
+      const cellAddr = XLSX.utils.encode_cell({ r:R, c:C });
+      if(!ws[cellAddr]) continue;
+
+      ws[cellAddr].s = {
+        border:{
+          top:{style:"thin"},
+          bottom:{style:"thin"},
+          left:{style:"thin"},
+          right:{style:"thin"}
+        },
+        alignment:{
+          vertical:"center",
+          horizontal:"center"
+        },
+        font:{
+          bold: (R <= 3)   // ✅ Titles + Header Bold
+        }
+      };
+    }
+  }
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Activity Register");
+  XLSX.writeFile(wb, "Activity-MultipleRecords.xlsx");
+
+  showMessage("Excel Downloaded (Title Only, No College/Year Columns)!");
+});
+
+
+
+</script>
+</body>
+</html>
